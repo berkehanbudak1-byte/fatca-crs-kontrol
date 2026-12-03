@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-u4IRma0HOfI4d1/9Sd+f7SBMNCuHdzzunmXTgfEeCJA='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-DutFPqRQMN5UiO9gXSg59OIISVUCGUaUj2tmxW/57Sk='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>FATCA / CRS Kontrol</title>
 <style>
@@ -403,7 +403,15 @@
       <button type="button" class="primary" id="runBatch" data-i18n="runBatch">Toplu kontrol et</button>
       <button type="button" id="loadSample" data-i18n="loadSample">Örnek CSV</button>
       <button type="button" id="saveBatch" data-i18n="saveBatch">Sonuç CSV indir</button>
+      <button type="button" id="exportCrsXml">CRS XML v3.0 Ön Doğrula &amp; İndir</button>
     </div>
+    <div class="grid" style="margin-top:10px">
+      <label class="f">Raporlayan Kurum Adı (XML ReportingFI)
+        <input type="text" id="xmlFiName" autocomplete="off" placeholder="Anadolu Bank A.Ş."></label>
+      <label class="f">Kurum VKN / GIIN (SendingCompanyIN)
+        <input type="text" id="xmlFiIn" autocomplete="off" placeholder="1234567890"></label>
+    </div>
+    <p class="note" id="xmlStatusOut" style="margin-top:8px">OECD CRS XML Schema v3.0 taslağı (tek form veya toplu CSV) için hazır.</p>
     <div id="batchOut" style="margin-top:14px"></div>
   </section>
 </main>
@@ -900,6 +908,51 @@ $("saveBatch").addEventListener("click", function () {
   if (!lastBatch || !lastBatch.results) return;
   downloadCsv(ENGINE.exportBatchCsv(lastBatch), "ornek-sonuc.csv");
 });
+if ($("exportCrsXml")) {
+  $("exportCrsXml").addEventListener("click", function () {
+    if (!window.ENGINE || !ENGINE.buildCrsXmlV3) return;
+    var records = [];
+    var csvText = ($("batchCsv") && $("batchCsv").value || "").trim();
+    if (csvText) {
+      var parsed = ENGINE.parseCsv(csvText);
+      if (parsed.length > 1) {
+        var hdr = parsed[0];
+        for (var i = 1; i < parsed.length; i++) {
+          var rowObj = {};
+          for (var j = 0; j < hdr.length; j++) rowObj[hdr[j]] = parsed[i][j] || "";
+          records.push(ENGINE.rowToRecord(rowObj));
+        }
+      }
+    }
+    if (!records.length) {
+      var formRec = ENGINE.formToRecord(readForm());
+      if (!formRec.musteriNo) formRec.musteriNo = "FORM-0001";
+      records.push(formRec);
+    }
+    var fiName = ($("xmlFiName") && $("xmlFiName").value || "").trim() || "Raporlayan Finansal Kurum A.S.";
+    var fiIn = ($("xmlFiIn") && $("xmlFiIn").value || "").trim() || "0000000000";
+    var res = ENGINE.buildCrsXmlV3(records, { fiName: fiName, fiIn: fiIn });
+    var stNode = $("xmlStatusOut");
+    if (stNode) {
+      var issueTxt = res.issues.length
+        ? (" · Eksik düğümler: " + res.issues.slice(0, 3).map(function (x) { return x.name + " [" + x.missingPaths.join(", ") + "]"; }).join(" | "))
+        : " · Tüm zorunlu XML v3.0 düğümleri tam.";
+      stNode.textContent = "CRS XML v3.0 oluşturuldu: " + res.readyCount + "/" + res.reportCount + " kayıt şemaya hazır" + issueTxt;
+    }
+    var blob = new Blob([res.xml], { type: "application/xml;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    try {
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "crs-v3-taslak-" + todayStr() + ".xml";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  });
+}
 
 fetch("data/crs-partners.json").then(function (r) {
   if (!r.ok) throw new Error("no");

@@ -422,6 +422,61 @@ test("v2.2 CRS 2.0 (R11/R13/R14), CARF (R12), FATCA GIIN (F13) ve çevrimdışı
   assert.strictEqual(E.getReferenceStatus().partnersCustom, false);
 });
 
+test("v3.0 OECD CRS XML v3.0 taslak üretici, şema ön doğrulama ve XML kaçış güvenliği", function () {
+  var recIndiv = E.formToRecord({
+    fullName: "Ayşe <Test>&\"' Örnek",
+    accountHolderType: "individual",
+    dateOfBirth: "1990-05-14",
+    declarationDate: "2026-11-20",
+    signed: true,
+    res1: "DE",
+    tin1: "86095742719",
+    addressCountry: "DE",
+    kycCountry: "DE",
+    balanceAmount: "15000.50",
+    balanceCurrency: "EUR",
+    isJointAccount: true,
+    jointHolderCount: "2"
+  });
+  recIndiv.musteriNo = "TR-ACCT-001";
+
+  var recEnt = E.formToRecord({
+    fullName: "Anadolu Holding A.S.",
+    accountHolderType: "entity",
+    declarationDate: "2026-11-20",
+    signed: true,
+    res1: "DE",
+    tin1: "86095742719",
+    entityClassification: "passive_nfe",
+    controllingPersonDeclared: true,
+    controllingPersonRole: "CRS801",
+    controllingPersonCountries: "DE",
+    balanceAmount: "250000",
+    balanceCurrency: "USD"
+  });
+  recEnt.musteriNo = "TR-ACCT-002";
+
+  var out = E.buildCrsXmlV3([recIndiv, recEnt], { fiName: "Anadolu <Bank> & Co", fiIn: "1234567890", reportingYear: 2026 });
+  assert.strictEqual(out.reportCount, 2);
+  assert.strictEqual(out.readyCount, 2);
+  assert.strictEqual(out.issues.length, 0);
+  assert.ok(out.xml.indexOf('<crs:CRS_OECD version="3.0"') !== -1);
+  assert.ok(out.xml.indexOf("<crs:JointAccount>true</crs:JointAccount>") !== -1);
+  assert.ok(out.xml.indexOf("<crs:JointAccountNumber>2</crs:JointAccountNumber>") !== -1);
+  assert.ok(out.xml.indexOf("<crs:CtrlgPersonType>CRS801</crs:CtrlgPersonType>") !== -1);
+  assert.ok(out.xml.indexOf('<crs:AccountBalance currCode="EUR">15000.50</crs:AccountBalance>') !== -1);
+  // Strict XML escaping against injection
+  assert.strictEqual(out.xml.indexOf("<Test>"), -1);
+  assert.ok(out.xml.indexOf("&lt;Test&gt;&amp;&quot;&apos;") !== -1);
+  assert.ok(out.xml.indexOf("Anadolu &lt;Bank&gt; &amp; Co") !== -1);
+
+  // Missing mandatory fields caught in validation
+  var badCheck = E.validateCrsXmlRecord(E.formToRecord({ fullName: "A", accountHolderType: "entity", entityClassification: "passive_nfe" }));
+  assert.strictEqual(badCheck.ready, false);
+  assert.ok(badCheck.missingPaths.indexOf("AccountReport.AccountNumber") !== -1);
+  assert.ok(badCheck.missingPaths.indexOf("ControllingPerson.CtrlgPersonType") !== -1);
+});
+
 test("kapsam tablosu her kuralı kaynakla listeler", function () {
   var md = fs.readFileSync(path.join(__dirname, "..", "docs", "kapsam.md"), "utf8");
   Object.keys(E.RULES).forEach(function (id) {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-DutFPqRQMN5UiO9gXSg59OIISVUCGUaUj2tmxW/57Sk='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-riX13I85ABR65Nd0gcNaj+JOM/ltPPIs7PZw/pnlUzY='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>FATCA / CRS Kontrol</title>
 <style>
@@ -223,14 +223,14 @@
 <body>
 <header class="site">
   <div>
-    <p class="eyebrow">FATCA · CRS</p>
-    <h1 data-i18n="title">FATCA / CRS Kontrol</h1>
-    <p class="purpose" data-i18n="lead">Öz beyan makul mü; değilse hangi belge istenir.</p>
+    <p class="eyebrow">FATCA · CRS 2.0 · CARF · XML v3.0</p>
+    <h1 data-i18n="title">FATCA / CRS 2.0 &amp; CARF Kontrol (v3.0)</h1>
+    <p class="purpose" data-i18n="lead">Öz beyan makul mü; değilse hangi belge istenir — %100 çevrimdışı ön kontrol ve CRS XML v3.0 taslağı.</p>
   </div>
   <button type="button" id="lang">English</button>
 </header>
 <main>
-  <aside class="banner" id="listBanner" data-i18n="banner">Ülke listesi 2023 GİB yedeğidir. Raporlamadan önce kurumunuzun güncel listesine bakın.</aside>
+  <aside class="banner" id="listBanner" data-i18n="banner">Varsayılan ortak ülke listesi GİB Yayın 485 (120 ülke) yedeğidir. Bölüm 5'ten güncel GİB/OECD listenizi ve aylık IRS FFI CSV dosyanızı çevrimdışı yükleyebilirsiniz.</aside>
 
   <section class="card">
     <div class="card-h"><span class="step">1</span><h2 data-i18n="s1">Kişi bilgileri</h2></div>
@@ -245,7 +245,7 @@
       <label class="f"><span data-i18n="dob">Doğum tarihi</span>
         <input type="text" id="dateOfBirth" placeholder="1990-05-14" autocomplete="off" maxlength="32"></label>
       <label class="f"><span data-i18n="decl">Beyan tarihi</span>
-        <input type="text" id="declarationDate" placeholder="2024-03-15" autocomplete="off" maxlength="32"></label>
+        <input type="text" id="declarationDate" placeholder="2026-12-04" autocomplete="off" maxlength="32"></label>
       <label class="f"><span data-i18n="cit">Vatandaşlık</span>
         <input type="text" id="citizenship" placeholder="TR veya TR; DE" autocomplete="off" maxlength="120"></label>
       <label class="f"><span data-i18n="birth">Doğum ülkesi</span>
@@ -419,7 +419,7 @@
   <p class="decision" data-i18n="decision">Bu bir karar destek aracıdır.</p>
   <p><a href="https://github.com/berkehanbudak1-byte/fatca-crs-kontrol" rel="noopener noreferrer">github.com/berkehanbudak1-byte/fatca-crs-kontrol</a></p>
   <p data-i18n="foot1">Araç belgeyi görmez ve TIN'in kişiye ait olduğunu doğrulamaz. Tüzel müşteri için ayrı öz beyan gerekir.</p>
-  <p data-i18n="foot2">Ayrıntılı kural tablosu docs/kapsam.md dosyasındadır. Ülke listesi 2023 yedeğidir.</p>
+  <p data-i18n="foot2">Ayrıntılı kural tablosu docs/kapsam.md dosyasındadır. Bölüm 5'ten kendi güncel GİB/OECD ülke listenizi ve IRS FFI CSV'nizi çevrimdışı yükleyebilirsiniz.</p>
 </footer>
 
 <script src="lib/tin-rules.js"></script>
@@ -430,9 +430,9 @@ var last = null;
 var lastBatch = null;
 var I18N = {
   tr: {
-    title: "FATCA / CRS Kontrol",
-    lead: "Öz beyan makul mü; değilse hangi belge istenir.",
-    banner: "Ülke listesi 2023 GİB yedeğidir. Raporlamadan önce kurumunuzun güncel listesine bakın.",
+    title: "FATCA / CRS 2.0 & CARF Kontrol (v3.0)",
+    lead: "Öz beyan makul mü; değilse hangi belge istenir — %100 çevrimdışı ön kontrol ve CRS XML v3.0 taslağı.",
+    banner: "Varsayılan ortak ülke listesi GİB Yayın 485 (120 ülke) yedeğidir. Bölüm 5'ten güncel GİB/OECD listenizi ve aylık IRS FFI CSV dosyanızı çevrimdışı yükleyebilirsiniz.",
     s1: "Kişi bilgileri", name: "Ad soyad", type: "Hesap türü", ind: "Gerçek kişi", ent: "Tüzel kişi",
     dob: "Doğum tarihi", decl: "Beyan tarihi", cit: "Vatandaşlık", birth: "Doğum ülkesi",
     signed: "Beyan imzalı veya onaylı",
@@ -470,7 +470,7 @@ var I18N = {
     limit: "Ne bakıldı: öz beyan alanları, TIN biçimi, ABD göstergeleri. Ne bakılmadı: belgenin aslı, TIN'in kişiye ait olması. Karar uyum yöneticisinindir.",
     decision: "Bu bir karar destek aracıdır.",
     foot1: "Araç belgeyi görmez ve TIN'in kişiye ait olduğunu doğrulamaz. Tüzel müşteri için ayrı öz beyan gerekir.",
-    foot2: "Ayrıntılı kural tablosu docs/kapsam.md dosyasındadır. Ülke listesi 2023 yedeğidir.",
+    foot2: "Ayrıntılı kural tablosu docs/kapsam.md dosyasındadır. Bölüm 5'ten kendi güncel GİB/OECD ülke listenizi ve IRS FFI CSV'nizi çevrimdışı yükleyebilirsiniz.",
     batchEmpty: "İşlenecek satır yok.",
     colNo: "Satır", colName: "Ad", colVerdict: "Karar", colRules: "Kurallar",
     src: "Kaynak"
@@ -516,7 +516,7 @@ var I18N = {
     limit: "Checked: self-certification fields, TIN format, US indicia. Not checked: the original document, whether the TIN belongs to the person. The compliance officer decides.",
     decision: "This is a decision-support tool.",
     foot1: "The tool does not see the document and does not prove the TIN belongs to the person. An entity needs its own self-certification.",
-    foot2: "The rule table is in docs/kapsam.md. The country list is the 2023 fallback.",
+    foot2: "The rule table is in docs/kapsam.md. Load your own current GİB/OECD partner list and IRS FFI CSV offline in Section 5.",
     batchEmpty: "No rows to process.",
     colNo: "Row", colName: "Name", colVerdict: "Verdict", colRules: "Rules",
     src: "Source"
@@ -850,10 +850,16 @@ $("printReport").addEventListener("click", function () {
 });
 function updateRefPackStatus() {
   var node = $("refPackStatus");
-  if (!node || !window.ENGINE || !ENGINE.getReferenceStatus) return;
+  if (!window.ENGINE || !ENGINE.getReferenceStatus) return;
   var st = ENGINE.getReferenceStatus();
   var ffiTxt = st.ffiCount > 0 ? ("Yüklü (" + st.ffiCount + " FFI · " + st.ffiSource + ")") : "Yüklü değil (F13 manuel)";
-  node.textContent = "IRS FFI Listesi: " + ffiTxt + " · GİB Liste: " + st.partnersVersion;
+  if (node) node.textContent = "IRS FFI Listesi: " + ffiTxt + " · GİB Liste: " + st.partnersVersion;
+  var banner = $("listBanner");
+  if (banner) {
+    banner.textContent = st.partnersCustom
+      ? ("Aktif CRS ortak ülke listesi: " + st.partnersVersion + " (çevrimdışı yüklendi).")
+      : t("banner");
+  }
 }
 if ($("ffiCsvFile")) {
   $("ffiCsvFile").addEventListener("change", function (e) {

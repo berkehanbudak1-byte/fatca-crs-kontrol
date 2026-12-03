@@ -368,6 +368,60 @@ test("örnek eşik CSV'si sentetik satırları okur", function () {
   });
 });
 
+test("v2.2 CRS 2.0 (R11/R13/R14), CARF (R12), FATCA GIIN (F13) ve çevrimdışı BYO referans paketleri", function () {
+  function markFired(out) { (out.findings || []).forEach(function (f) { fired[f.id] = true; }); return out; }
+
+  // R11: CRS 2.0 e-para / CBDC
+  var r11 = markFired(E.evaluateRow(clean({ productCategory: "emoney" }), { today: TODAY }));
+  assert.ok(r11.findings.some(function (f) { return f.id === "R11"; }));
+
+  // R12: CARF kripto (imzalı -> manuel, imzasız -> yüksek hata)
+  var r12Ok = markFired(E.evaluateRow(clean({ productCategory: "crypto_carf", signed: true }), { today: TODAY }));
+  assert.ok(r12Ok.findings.some(function (f) { return f.id === "R12" && f.rank === 2; }));
+  var r12Bad = markFired(E.evaluateRow(clean({ productCategory: "crypto_carf", signed: false }), { today: TODAY }));
+  assert.ok(r12Bad.findings.some(function (f) { return f.id === "R12" && f.rank === 3; }));
+
+  // R13: Pasif NFE Kontrol Eden Kişi & rol kodu (CRS801–CRS807)
+  var r13Missing = markFired(E.evaluateRow(clean({ musteri_tipi: "T", entityClassification: "passive_nfe", controllingPersonDeclared: false }), { today: TODAY }));
+  assert.ok(r13Missing.findings.some(function (f) { return f.id === "R13" && f.rank === 3; }));
+  var r13NoRole = markFired(E.evaluateRow(clean({ musteri_tipi: "T", entityClassification: "passive_nfe", controllingPersonDeclared: true, controllingPersonRole: "", controllingPersonCountries: "TR" }), { today: TODAY }));
+  assert.ok(r13NoRole.findings.some(function (f) { return f.id === "R13" && f.rank === 3; }));
+  var r13Us = markFired(E.evaluateRow(clean({ musteri_tipi: "T", entityClassification: "passive_nfe", controllingPersonDeclared: true, controllingPersonRole: "CRS801", controllingPersonCountries: "TR, US", usPersonDeclared: false }), { today: TODAY }));
+  assert.ok(r13Us.findings.some(function (f) { return f.id === "R13" && f.rank === 3; }));
+  var r13De = markFired(E.evaluateRow(clean({ musteri_tipi: "T", entityClassification: "passive_nfe", controllingPersonDeclared: true, controllingPersonRole: "CRS801", controllingPersonCountries: "TR, DE" }), { today: TODAY }));
+  assert.ok(r13De.findings.some(function (f) { return f.id === "R13" && f.rank === 2; }));
+
+  // R14: Ortak Hesap (Joint Account)
+  var r14Bad = markFired(E.evaluateRow(clean({ isJointAccount: true, jointHolderCount: "1" }), { today: TODAY }));
+  assert.ok(r14Bad.findings.some(function (f) { return f.id === "R14" && f.rank === 3; }));
+  var r14Ok = markFired(E.evaluateRow(clean({ isJointAccount: true, jointHolderCount: "2" }), { today: TODAY }));
+  assert.ok(r14Ok.findings.some(function (f) { return f.id === "R14" && f.rank === 2; }));
+
+  // F13: FATCA FFI GIIN format & Çevrimdışı IRS FFI CSV aktiflik kontrolü
+  var f13BadO = markFired(E.evaluateRow(clean({ musteri_tipi: "T", entityClassification: "fi_giin", giin: "98O96B.00000.LE.792" }), { today: TODAY }));
+  assert.ok(f13BadO.findings.some(function (f) { return f.id === "F13" && f.rank === 3; }));
+  var f13Man = markFired(E.evaluateRow(clean({ musteri_tipi: "T", entityClassification: "fi_giin", giin: "98Q96B.00000.LE.792" }), { today: TODAY }));
+  assert.ok(f13Man.findings.some(function (f) { return f.id === "F13" && f.rank === 2; }));
+
+  // BYO Reference Pack: IRS FFI CSV
+  var ffiLoad = E.loadIrsFfiCsv("GIIN,FINm,CountryNm\n98Q96B.00000.LE.792,Anadolu Bank A.S.,Turkey\n", "irs-2026-12.csv");
+  assert.strictEqual(ffiLoad.loaded, 1);
+  var f13Verified = E.evaluateRow(clean({ musteri_tipi: "T", entityClassification: "fi_giin", giin: "98Q96B.00000.LE.792" }), { today: TODAY });
+  assert.strictEqual(f13Verified.findings.some(function (f) { return f.id === "F13"; }), false);
+  assert.strictEqual(E.getReferenceStatus().lastFfiMatch.name, "Anadolu Bank A.S.");
+  var f13NotFound = E.evaluateRow(clean({ musteri_tipi: "T", entityClassification: "fi_giin", giin: "11A22B.00000.LE.792" }), { today: TODAY });
+  assert.ok(f13NotFound.findings.some(function (f) { return f.id === "F13" && f.rank === 3; }));
+
+  // BYO Reference Pack: Custom GİB CRS partner list
+  var crsLoad = E.loadCustomCrsPartners("DE, FR, ZZ", "gib-2026.txt");
+  assert.strictEqual(crsLoad.loaded, 3);
+  var zzOut = E.evaluateRow(clean({ mukimlik_ulke_1: "ZZ", ikamet_adresi_ulke: "ZZ", tin_1: "12345678" }), { today: TODAY });
+  assert.strictEqual(zzOut.findings.some(function (f) { return f.id === "R09"; }), false);
+  E.clearReferencePacks();
+  assert.strictEqual(E.getReferenceStatus().ffiCount, 0);
+  assert.strictEqual(E.getReferenceStatus().partnersCustom, false);
+});
+
 test("kapsam tablosu her kuralı kaynakla listeler", function () {
   var md = fs.readFileSync(path.join(__dirname, "..", "docs", "kapsam.md"), "utf8");
   Object.keys(E.RULES).forEach(function (id) {

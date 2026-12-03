@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-onmOUJlsplQySM3Ec4/VwYqSbe1fRHQoqWwBdX3hiEE='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-u4IRma0HOfI4d1/9Sd+f7SBMNCuHdzzunmXTgfEeCJA='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>FATCA / CRS Kontrol</title>
 <style>
@@ -207,6 +207,17 @@
     .card { padding: 16px; }
     .verdict .big { font-size: 22px; }
   }
+  .print-sig-box { display: none; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink); }
+  .print-sig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  .print-sig-line { border-top: 1px solid var(--muted); padding-top: 6px; font-size: 11px; color: var(--muted); }
+  @media print {
+    body { background: #fff !important; color: #0f172a !important; }
+    .site button, main > section:not(#results), .site-foot { display: none !important; }
+    main { max-width: 100%; padding: 0; }
+    #results { border: 1px solid #cbd5e1; box-shadow: none; }
+    .verdict { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .print-sig-box { display: block; }
+  }
 </style>
 </head>
 <body>
@@ -318,9 +329,63 @@
     </div>
   </section>
 
+  <section class="card" id="v22Section">
+    <div class="card-h"><span class="step">5</span><h2>CRS 2.0 / CARF, FATCA GIIN &amp; Çevrimdışı Referans Paketleri</h2></div>
+    <p class="note">OECD CRS 2.0 (SEMP/CBDC, Kontrol Eden Kişi rol kodu CRS801–CRS807, Ortak Hesap), CARF (KVHS) ve IRS GIIN ön kontrolleri. Referans dosyaları yalnız yerel tarayıcı belleğinde (RAM) okunur.</p>
+    <div class="grid">
+      <label class="f">Ürün / Hesap Kategorisi
+        <select id="productCategory">
+          <option value="traditional">Geleneksel Finansal Hesap</option>
+          <option value="emoney">Elektronik Para / CBDC (CRS 2.0 — SEMP)</option>
+          <option value="crypto_carf">Kripto Varlık / KVHS (OECD CARF)</option>
+        </select></label>
+      <label class="f">Tüzel Sınıflandırma
+        <select id="entityClassification">
+          <option value="active_nfe">Aktif NFE (veya Gerçek Kişi)</option>
+          <option value="passive_nfe">Pasif NFE (Kontrol Eden Kişi Zorunlu)</option>
+          <option value="fi_giin">Finansal Kurum — FFI (FATCA GIIN)</option>
+        </select></label>
+      <label class="f">FATCA GIIN (19 karakter)
+        <input type="text" id="giin" autocomplete="off" placeholder="98Q96B.00000.LE.792"></label>
+      <label class="f">Kontrol Eden Kişi Rolü (CRS 2.0)
+        <select id="controllingPersonRole">
+          <option value="">— seçiniz —</option>
+          <option value="CRS801">CRS801: Mülkiyet Yoluyla Kontrol</option>
+          <option value="CRS802">CRS802: Diğer Yollarla Kontrol</option>
+          <option value="CRS803">CRS803: Üst Düzey Yönetici</option>
+          <option value="CRS804">CRS804: Trust — Kurucu (Settlor)</option>
+          <option value="CRS805">CRS805: Trust — Mütevelli (Trustee)</option>
+          <option value="CRS806">CRS806: Trust — Koruyucu (Protector)</option>
+          <option value="CRS807">CRS807: Trust — Lehtar (Beneficiary)</option>
+        </select></label>
+      <label class="f">Kontrol Eden Kişi İkametgâhları
+        <input type="text" id="controllingPersonCountries" autocomplete="off" placeholder="TR, DE, US"></label>
+      <label class="f">Ortak Hesap Sahibi Sayısı
+        <input type="text" id="jointHolderCount" autocomplete="off" placeholder="2"></label>
+    </div>
+    <div class="actions" style="margin-top:10px">
+      <label class="c"><input type="checkbox" id="controllingPersonDeclared"> Kontrol eden kişi öz beyanı alındı</label>
+      <label class="c"><input type="checkbox" id="isJointAccount"> Ortak Hesap (CRS 2.0 Joint Account)</label>
+    </div>
+    <details style="margin-top:12px">
+      <summary style="cursor:pointer;font-weight:600;font-size:13px">Çevrimdışı Referans Paketleri (IRS FFI CSV &amp; Güncel GİB Listesi — Sıfır Ağ Çıkışı)</summary>
+      <div class="grid" style="margin-top:10px">
+        <label class="f">IRS Aylık FFI Listesi (.csv / .txt)
+          <input type="file" id="ffiCsvFile" accept=".csv,.txt"></label>
+        <label class="f">Güncel GİB / OECD Ortak Ülke Listesi (.txt / .csv / .json)
+          <input type="file" id="crsPartnersFile" accept=".txt,.csv,.json"></label>
+      </div>
+      <div class="actions" style="margin-top:10px">
+        <button type="button" id="clearRefPacks">Referans Paketlerini Sıfırla</button>
+        <span class="note" id="refPackStatus">IRS FFI Listesi: Yüklü değil (F13 manuel) · GİB Liste: Yerleşik 2023</span>
+      </div>
+    </details>
+  </section>
+
   <section class="card">
     <div class="actions">
       <button type="button" class="primary" id="run" data-i18n="run">Kontrol et</button>
+      <button type="button" id="printReport">PDF Denetim Tutanağı</button>
       <button type="button" id="sample" data-i18n="sample">Örnek doldur</button>
       <button type="button" id="clear" data-i18n="clear">Temizle</button>
     </div>
@@ -516,7 +581,10 @@ function markFields(findings) {
     C01: ["res1"], C03: ["addressCountry"], C04: ["mailCountry"], C05: ["addressCountry"],
     C08: ["tin1", "reason1"], C10: ["tin1", "reason1"], C11: ["noTinExplanation"],
     C13: ["tin1"], C24: ["kycCountry"], F01: ["citizenship"], F02: ["birthCountry"],
-    F03: ["addressCountry"], F12: ["usGreenCard", "usDays183", "usPersonDeclared"]
+    F03: ["addressCountry"], F12: ["usGreenCard", "usDays183", "usPersonDeclared"],
+    R11: ["productCategory"], R12: ["productCategory", "signed"],
+    R13: ["entityClassification", "controllingPersonDeclared", "controllingPersonRole", "controllingPersonCountries"],
+    R14: ["isJointAccount", "jointHolderCount"], F13: ["entityClassification", "giin"]
   };
   findings.forEach(function (f) {
     (map[f.id] || []).forEach(function (id) {
@@ -553,6 +621,16 @@ function render(out) {
     var sev = LANG === "en" ? (out.highestEn || out.highest) : out.highest;
     meta.textContent = t("score") + ": " + sev + " · " + t("points") + " " + out.score;
     box.appendChild(meta);
+  }
+  if (window.ENGINE && ENGINE.getReferenceStatus) {
+    var rSt = ENGINE.getReferenceStatus();
+    if (rSt.lastFfiMatch) {
+      var fm = rSt.lastFfiMatch;
+      var ffiOk = document.createElement("p");
+      ffiOk.className = "note";
+      ffiOk.textContent = "IRS FFI Listesi Doğrulandı (" + rSt.ffiSource + "): " + fm.giin + (fm.name ? " — " + fm.name : "") + (fm.country ? " (" + fm.country + ")" : "");
+      box.appendChild(ffiOk);
+    }
   }
 
   var hF = document.createElement("h3");
@@ -739,6 +817,68 @@ $("lang").addEventListener("click", function () {
   applyLang();
 });
 $("run").addEventListener("click", run);
+$("printReport").addEventListener("click", function () {
+  run();
+  var box = $("results");
+  if (box && !box.querySelector(".print-sig-box")) {
+    var sig = document.createElement("div");
+    sig.className = "print-sig-box";
+    var st = window.ENGINE && ENGINE.getReferenceStatus ? ENGINE.getReferenceStatus() : { partnersVersion: "Yerleşik 2023 GİB" };
+    var hd = document.createElement("strong");
+    hd.textContent = "FATCA / CRS 2.0 & CARF Ön Kontrol Tutanağı · Tarih: " + todayStr() + " · Referans: " + st.partnersVersion;
+    sig.appendChild(hd);
+    var grid = document.createElement("div");
+    grid.className = "print-sig-grid";
+    ["Kontrolü Yapan / Uyum Uzmanı", "İkinci Göz / Onaylayan Yönetici", "Tarih & İmza"].forEach(function (lbl) {
+      var col = document.createElement("div");
+      col.className = "print-sig-line";
+      col.textContent = lbl;
+      grid.appendChild(col);
+    });
+    sig.appendChild(grid);
+    box.appendChild(sig);
+  }
+  if (typeof window.print === "function") window.print();
+});
+function updateRefPackStatus() {
+  var node = $("refPackStatus");
+  if (!node || !window.ENGINE || !ENGINE.getReferenceStatus) return;
+  var st = ENGINE.getReferenceStatus();
+  var ffiTxt = st.ffiCount > 0 ? ("Yüklü (" + st.ffiCount + " FFI · " + st.ffiSource + ")") : "Yüklü değil (F13 manuel)";
+  node.textContent = "IRS FFI Listesi: " + ffiTxt + " · GİB Liste: " + st.partnersVersion;
+}
+if ($("ffiCsvFile")) {
+  $("ffiCsvFile").addEventListener("change", function (e) {
+    var file = e.target && e.target.files && e.target.files[0];
+    if (!file || typeof FileReader === "undefined") return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      ENGINE.loadIrsFfiCsv(String(reader.result || ""), file.name);
+      updateRefPackStatus();
+    };
+    reader.readAsText(file, "utf-8");
+  });
+}
+if ($("crsPartnersFile")) {
+  $("crsPartnersFile").addEventListener("change", function (e) {
+    var file = e.target && e.target.files && e.target.files[0];
+    if (!file || typeof FileReader === "undefined") return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      ENGINE.loadCustomCrsPartners(String(reader.result || ""), file.name);
+      updateRefPackStatus();
+    };
+    reader.readAsText(file, "utf-8");
+  });
+}
+if ($("clearRefPacks")) {
+  $("clearRefPacks").addEventListener("click", function () {
+    ENGINE.clearReferencePacks();
+    if ($("ffiCsvFile")) $("ffiCsvFile").value = "";
+    if ($("crsPartnersFile")) $("crsPartnersFile").value = "";
+    updateRefPackStatus();
+  });
+}
 $("sample").addEventListener("click", function () { setForm(sampleForm()); updateTinHint(); run(); });
 $("clear").addEventListener("click", clearForm);
 $("res1").addEventListener("input", updateTinHint);

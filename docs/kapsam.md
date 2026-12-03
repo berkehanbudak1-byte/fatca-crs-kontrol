@@ -99,6 +99,11 @@ Araçtaki liste, OECD sayfasına gömülü geniş tablodur. Bazı ikincil kaynak
 | K03 | Orta | Hangi beyanın güncel olduğunun kaydı | Önceki beyan tarihi okunamazsa veya bu ekrandaki beyan tarihinden sonraysa |
 | E02 | Orta | 30.06.2017 bakiyesi, sonraki yıl sonları ve istisna tercihi | GİB Soru 24: 01.07.2017 öncesi kurum hesabında 250.000 USD. Tek yıl sonu istisnayı kendiliğinden açmaz |
 | E04 | Orta | W-8BEN-E ve FATCA tüzel inceleme kaydı | IGA Ek I kurum hesabı: 30.06.2014'te 250.000 USD altı hesap, sonraki yıl sonunda 1.000.000 USD'yi aşınca incelenir |
+| R11 | Orta | CRS 2.0 SEMP/CBDC 90 günlük bakiye eşiği ve ürün kaydı | OECD CRS 2.0: belirlenmiş elektronik para ürünleri (SEMP) ve CBDC hesap kapsamı ($10.000 90 günlük ortalama bakiye eşiği) |
+| R12 | Orta / Yüksek | İmzalı OECD CARF öz beyanı ve KVHS raporlama kaydı | OECD CARF: kripto varlık hizmet sağlayıcıları (KVHS) kapsamında imzalı öz beyan zorunluluğu ve işlem bazlı raporlama |
+| R13 | Yüksek / Orta | Kontrol Eden Kişi öz beyanı, CRS 2.0 rol kodu (CRS801–CRS807) ve TIN | OECD CRS 2.0 XML Schema v3.0 & FATCA: Pasif NFE için Kontrol Eden Kişi beyanı, zorunlu rol kodu ve ABD/CRS ortağı kontrolü |
+| R14 | Orta / Yüksek | Her ortak sahip için ayrı öz beyan ve CRS XML v3.0 ortak hesap kaydı | OECD CRS 2.0: Ortak Hesap (Joint Account) göstergesi ve en az 2 ortak sahip doğrulaması |
+| F13 | Yüksek / Orta | Geçerli IRS GIIN ve resmî IRS FFI Listesi aktiflik kaydı (W-8BEN-E) | IRS FATCA GIIN şeması (19 karakter, 'O' harfi hariç) ve çevrimdışı IRS FFI Listesi CSV aktiflik kontrolü |
 
 ## Bu sürümde olmayanlar
 

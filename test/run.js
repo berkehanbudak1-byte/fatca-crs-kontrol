@@ -671,9 +671,9 @@ test("v3.1: IGA Ek I VI.C hesap toplulaştırma ve CSV cure_durum sütunu", func
 
 test("v3.1: HTML sürüm başlığı ve kalibrasyon preset düğmeleri mevcut", function () {
   var html = fs.readFileSync(path.join(__dirname, "..", "FATCA-CRS-Kontrol.html"), "utf8");
-  assert.ok(html.indexOf("<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v3.2)</title>") !== -1);
-  ["presetClean", "presetUsCure", "presetCarfNfe", "presetFfiJoint", "fxApply", "exportCaseJson", "importCaseBtn"].forEach(function (id) {
-    assert.ok(html.indexOf('id="' + id + '"') !== -1, "Düğme eksik: " + id);
+  assert.ok(html.indexOf("<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v3.3)</title>") !== -1);
+  ["presetClean", "presetUsCure", "presetCarfNfe", "presetFfiJoint", "fxApply", "exportCaseJson", "importCaseBtn", "exportCarfXml", "controllingPersonsList"].forEach(function (id) {
+    assert.ok(html.indexOf('id="' + id + '"') !== -1, "Öğe eksik: " + id);
   });
 });
 
@@ -727,6 +727,55 @@ test("v3.2: ikinci göz vaka JSON paketi, SHA-256 bütünlüğü ve prototype po
 
   var bad = ENGINE.parseCaseBundle('{"payload":{"schema":"unknown"}}');
   assert.strictEqual(bad.ok, false);
+});
+
+test("v3.3: çoklu Kontrol Eden Kişi doğrulama, PII gizliliği ve CRS XML v3.0 çıktısı", function () {
+  var cpText = [
+    "Ali Sentetik | CRS801 | DE | 86095742719 | 1982-04-10",
+    "Veli Sentetik | BADROLE | TR | 11111111111 | 1988-01-01"
+  ].join("\n");
+  var cps = ENGINE.parseControllingPersons(cpText);
+  assert.strictEqual(cps.length, 2);
+  assert.strictEqual(cps[0].roleValid, true);
+  assert.strictEqual(cps[0].tinValid, true);
+  assert.strictEqual(cps[1].roleValid, false);
+  assert.strictEqual(cps[1].tinValid, false);
+
+  var res = ENGINE.evaluate({
+    musteriTipi: "T", entityClassification: "passive_nfe", controllingPersonDeclared: true,
+    controllingPersonsList: cpText,
+    slots: [{ ulke: "TR", tin: "1234567890" }], ozbeyanTarihi: "2026-06-01"
+  }, { today: "2026-07-01" });
+  var r13Msgs = res.findings.filter(function (f) { return f.id === "R13"; }).map(function (f) { return f.msg; }).join(" | ");
+  assert.ok(r13Msgs.indexOf("#2") !== -1);
+  assert.strictEqual(r13Msgs.indexOf("Veli Sentetik"), -1, "CP adı bulgu metnine sızmamalı");
+  assert.strictEqual(r13Msgs.indexOf("11111111111"), -1, "CP TIN bulgu metnine sızmamalı");
+
+  var xmlOut = ENGINE.buildCrsXmlV3([{
+    musteriNo: "ENT-77", fullName: "Anadolu Holding Ltd.", musteriTipi: "T",
+    entityClassification: "passive_nfe", controllingPersonsList: "Ali Sentetik | CRS801 | DE | 86095742719 | 1982-04-10\nAyşe Sentetik | CRS803 | TR | 10000001136 | 1985-11-22",
+    slots: [{ ulke: "TR", tin: "1234567890" }], bakiye: "500000", bakiyePara: "USD"
+  }]);
+  assert.strictEqual(xmlOut.readyCount, 1);
+  assert.ok(xmlOut.xml.indexOf("<crs:CtrlgPersonType>CRS801</crs:CtrlgPersonType>") !== -1);
+  assert.ok(xmlOut.xml.indexOf("<crs:CtrlgPersonType>CRS803</crs:CtrlgPersonType>") !== -1);
+});
+
+test("v3.3: OECD CARF XML v2.0 taslak üretici, ön doğrulama ve XML kaçış güvenliği", function () {
+  var carfOut = ENGINE.buildCarfXmlV2([{
+    fullName: "Kripto & <Test> Kullanıcı", musteriTipi: "G", signed: true,
+    productCategory: "crypto_carf", dateOfBirth: "1991-03-15",
+    slots: [{ ulke: "DE", tin: "86095742719" }], bakiye: "75000", bakiyePara: "USD"
+  }], { fiName: "Sentetik KVHS A.Ş.", fiIn: "9876543210" });
+  assert.strictEqual(carfOut.reportCount, 1);
+  assert.strictEqual(carfOut.readyCount, 1);
+  assert.ok(carfOut.xml.indexOf('<carf:CARF_OECD version="2.0"') !== -1);
+  assert.ok(carfOut.xml.indexOf("Kripto &amp; &lt;Test&gt;") !== -1, "XML kaçışı uygulanmalı");
+  assert.ok(carfOut.xml.indexOf("<carf:AssetCategory>CARF_CRYPTO</carf:AssetCategory>") !== -1);
+
+  var unsignedCheck = ENGINE.validateCarfXmlRecord({ fullName: "Test", signed: false, slots: [{ ulke: "DE" }] });
+  assert.strictEqual(unsignedCheck.ready, false);
+  assert.ok(unsignedCheck.missingPaths.indexOf("CryptoUser.SelfCertificationSigned") !== -1);
 });
 
 if (failed) {

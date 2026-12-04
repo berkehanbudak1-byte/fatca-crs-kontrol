@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hfwmrdJiTAIW/+kM+9ravPgWd0VVDRI87kyEI72a90o='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6uggOeFZZG9vmNDdRRJjoe7xqAIhQkvP1aVDk8ce40E='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v3.2)</title>
+<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v3.3)</title>
 <style>
   :root {
     color-scheme: light;
@@ -233,8 +233,8 @@
 <body>
 <header class="site">
   <div>
-    <p class="eyebrow">FATCA · CRS 2.0 · CARF · XML v3.0 · 90g Cure · FX · SHA-256 Vaka</p>
-    <h1 data-i18n="title">FATCA / CRS 2.0 &amp; CARF Kontrol (v3.2)</h1>
+    <p class="eyebrow">FATCA · CRS 2.0 · CARF XML v2.0 · CRS XML v3.0 · 90g Cure · FX</p>
+    <h1 data-i18n="title">FATCA / CRS 2.0 &amp; CARF Kontrol (v3.3)</h1>
     <p class="purpose" data-i18n="lead">Öz beyan makul mü; değilse hangi belge istenir — %100 çevrimdışı ön kontrol ve CRS XML v3.0 taslağı.</p>
   </div>
   <button type="button" id="lang">English</button>
@@ -377,6 +377,8 @@
       <label class="c"><input type="checkbox" id="controllingPersonDeclared"> Kontrol eden kişi öz beyanı alındı</label>
       <label class="c"><input type="checkbox" id="isJointAccount"> Ortak Hesap (CRS 2.0 Joint Account)</label>
     </div>
+    <label class="f" style="margin-top:10px">Çoklu Kontrol Eden Kişi Listesi (Pasif NFE — her satır: Ad Soyad | CRS801..807 | Ülke | TIN | Doğum Tarihi)
+      <textarea id="controllingPersonsList" rows="3" spellcheck="false" autocomplete="off" placeholder="Ali Örnek | CRS801 | DE | 86095742719 | 1982-04-10"></textarea></label>
     <details style="margin-top:12px">
       <summary style="cursor:pointer;font-weight:600;font-size:13px">Çevrimdışı Referans Paketleri &amp; Yıl Sonu Spot Kurlar (Sıfır Ağ Çıkışı)</summary>
       <div class="grid" style="margin-top:10px">
@@ -438,6 +440,7 @@
       <button type="button" id="loadSample" data-i18n="loadSample">Örnek CSV</button>
       <button type="button" id="saveBatch" data-i18n="saveBatch">Sonuç CSV indir</button>
       <button type="button" id="exportCrsXml">CRS XML v3.0 Ön Doğrula &amp; İndir</button>
+      <button type="button" id="exportCarfXml">CARF XML v2.0 Ön Doğrula &amp; İndir</button>
     </div>
     <div class="grid" style="margin-top:10px">
       <label class="f">Raporlayan Kurum Adı (XML ReportingFI)
@@ -464,7 +467,7 @@ var last = null;
 var lastBatch = null;
 var I18N = {
   tr: {
-    title: "FATCA / CRS 2.0 & CARF Kontrol (v3.2)",
+    title: "FATCA / CRS 2.0 & CARF Kontrol (v3.3)",
     lead: "Öz beyan makul mü; değilse hangi belge istenir — %100 çevrimdışı ön kontrol ve CRS XML v3.0 taslağı.",
     banner: "Varsayılan ortak ülke listesi GİB Yayın 485 (120 ülke) yedeğidir. Bölüm 5'ten güncel GİB/OECD listenizi ve aylık IRS FFI CSV dosyanızı çevrimdışı yükleyebilirsiniz.",
     s1: "Kişi bilgileri", name: "Ad soyad", type: "Hesap türü", ind: "Gerçek kişi", ent: "Tüzel kişi",
@@ -510,7 +513,7 @@ var I18N = {
     src: "Kaynak"
   },
   en: {
-    title: "FATCA / CRS 2.0 & CARF Check (v3.2)",
+    title: "FATCA / CRS 2.0 & CARF Check (v3.3)",
     lead: "Is the self-certification reasonable, and if not, which document to request — 100% offline pre-check & CRS XML v3.0 draft.",
     banner: "Default partner list is the GİB Pub. 485 (120 countries) fallback. Load your institution's current GİB/OECD list and monthly IRS FFI CSV offline in Section 5.",
     s1: "Person", name: "Full name", type: "Account type", ind: "Individual", ent: "Entity",
@@ -574,8 +577,8 @@ function applyLang() {
 
 function readForm() {
   var v = {};
-  document.querySelectorAll("input, select").forEach(function (el) {
-    if (!el.id) return;
+  document.querySelectorAll("input, select, textarea").forEach(function (el) {
+    if (!el.id || el.id === "batchCsv" || el.type === "file") return;
     v[el.id] = el.type === "checkbox" ? el.checked : el.value;
   });
   return v;
@@ -617,6 +620,7 @@ function blankPresetBase() {
     priorCertDate: "", priorResidences: "", priorUsPerson: "",
     productCategory: "traditional", entityClassification: "", giin: "",
     controllingPersonDeclared: false, controllingPersonRole: "", controllingPersonCountries: "",
+    controllingPersonsList: "",
     isJointAccount: false, jointHolderCount: ""
   };
 }
@@ -716,13 +720,23 @@ function render(out) {
     }
 
     if (window.ENGINE && ENGINE.validateCrsXmlRecord && ENGINE.formToRecord) {
-      var xmlChk = ENGINE.validateCrsXmlRecord(ENGINE.formToRecord(readForm()));
+      var formRec = ENGINE.formToRecord(readForm());
+      var xmlChk = ENGINE.validateCrsXmlRecord(formRec);
       var cXml = document.createElement("span");
-      cXml.className = "calib-chip " + (xmlChk.ok ? "chip-ok" : "chip-man");
-      cXml.textContent = xmlChk.ok
+      cXml.className = "calib-chip " + (xmlChk.ready ? "chip-ok" : "chip-man");
+      cXml.textContent = xmlChk.ready
         ? (LANG === "en" ? "CRS XML v3.0: Schema Ready" : "CRS XML v3.0: Şemaya Hazır")
-        : (LANG === "en" ? ("CRS XML v3.0: Missing " + xmlChk.missing.length + " node(s)") : ("CRS XML v3.0: " + xmlChk.missing.length + " eksik düğüm"));
+        : (LANG === "en" ? ("CRS XML v3.0: Missing " + xmlChk.missingPaths.length + " node(s)") : ("CRS XML v3.0: " + xmlChk.missingPaths.length + " eksik düğüm"));
       strip.appendChild(cXml);
+      if ((formRec.productCategory === "crypto_carf" || formRec.productCategory === "emoney") && ENGINE.validateCarfXmlRecord) {
+        var carfChk = ENGINE.validateCarfXmlRecord(formRec);
+        var cCarf = document.createElement("span");
+        cCarf.className = "calib-chip " + (carfChk.ready ? "chip-ok" : "chip-man");
+        cCarf.textContent = carfChk.ready
+          ? (LANG === "en" ? "CARF XML v2.0: Schema Ready" : "CARF XML v2.0: Şemaya Hazır")
+          : (LANG === "en" ? ("CARF XML v2.0: Missing " + carfChk.missingPaths.length + " node(s)") : ("CARF XML v2.0: " + carfChk.missingPaths.length + " eksik düğüm"));
+        strip.appendChild(cCarf);
+      }
     }
     box.appendChild(strip);
   }
@@ -807,7 +821,8 @@ function run() {
 }
 
 function clearForm() {
-  document.querySelectorAll("input, select").forEach(function (el) {
+  document.querySelectorAll("input, select, textarea").forEach(function (el) {
+    if (el.id === "batchCsv" || el.type === "file") return;
     if (el.type === "checkbox") el.checked = false;
     else if (el.tagName === "SELECT") el.selectedIndex = 0;
     else el.value = "";
@@ -1040,7 +1055,8 @@ if ($("presetCarfNfe")) {
       declarationDate: todayStr(), signed: true, citizenship: "TR", birthCountry: "TR",
       res1: "TR", tin1: "1234567890", addressCountry: "TR", mailCountry: "TR", kycCountry: "TR",
       productCategory: "crypto_carf", entityClassification: "passive_nfe",
-      controllingPersonDeclared: true, controllingPersonRole: "", controllingPersonCountries: "TR, DE",
+      controllingPersonDeclared: true, controllingPersonRole: "CRS801", controllingPersonCountries: "TR, DE",
+      controllingPersonsList: "Ali Örnek | CRS801 | DE | 86095742719 | 1982-04-10\nAyşe Örnek | CRS803 | TR | 10000001136 | 1985-11-22",
       balanceAmount: "420000", balanceCurrency: "USD", openingDate: "2024-01-10"
     });
   });
@@ -1114,6 +1130,51 @@ if ($("exportCrsXml")) {
       var a = document.createElement("a");
       a.href = url;
       a.download = "crs-v3-taslak-" + todayStr() + ".xml";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  });
+}
+if ($("exportCarfXml")) {
+  $("exportCarfXml").addEventListener("click", function () {
+    if (!window.ENGINE || !ENGINE.buildCarfXmlV2) return;
+    var records = [];
+    var csvText = ($("batchCsv") && $("batchCsv").value || "").trim();
+    if (csvText) {
+      var parsed = ENGINE.parseCsv(csvText);
+      if (parsed.length > 1) {
+        var hdr = parsed[0];
+        for (var i = 1; i < parsed.length; i++) {
+          var rowObj = {};
+          for (var j = 0; j < hdr.length; j++) rowObj[hdr[j]] = parsed[i][j] || "";
+          records.push(ENGINE.rowToRecord(rowObj));
+        }
+      }
+    }
+    if (!records.length) {
+      var formRec = ENGINE.formToRecord(readForm());
+      if (!formRec.musteriNo) formRec.musteriNo = "CARF-0001";
+      records.push(formRec);
+    }
+    var fiName = ($("xmlFiName") && $("xmlFiName").value || "").trim() || "Raporlayan KVHS A.S.";
+    var fiIn = ($("xmlFiIn") && $("xmlFiIn").value || "").trim() || "0000000000";
+    var res = ENGINE.buildCarfXmlV2(records, { fiName: fiName, fiIn: fiIn });
+    var stNode = $("xmlStatusOut");
+    if (stNode) {
+      var issueTxt = res.issues.length
+        ? (" · Eksik düğümler: " + res.issues.slice(0, 3).map(function (x) { return x.name + " [" + x.missingPaths.join(", ") + "]"; }).join(" | "))
+        : " · Tüm zorunlu CARF XML v2.0 düğümleri tam.";
+      stNode.textContent = "CARF XML v2.0 oluşturuldu: " + res.readyCount + "/" + res.reportCount + " kayıt şemaya hazır" + issueTxt;
+    }
+    var blob = new Blob([res.xml], { type: "application/xml;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    try {
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "carf-v2-taslak-" + todayStr() + ".xml";
       document.body.appendChild(a);
       a.click();
       a.remove();

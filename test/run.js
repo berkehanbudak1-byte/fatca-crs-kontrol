@@ -671,8 +671,8 @@ test("v3.1: IGA Ek I VI.C hesap toplulaştırma ve CSV cure_durum sütunu", func
 
 test("v3.1: HTML sürüm başlığı ve kalibrasyon preset düğmeleri mevcut", function () {
   var html = fs.readFileSync(path.join(__dirname, "..", "FATCA-CRS-Kontrol.html"), "utf8");
-  assert.ok(html.indexOf("<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v5.0)</title>") !== -1);
-  ["presetClean", "presetUsCure", "presetCarfNfe", "presetFfiJoint", "fxApply", "exportCaseJson", "importCaseBtn", "exportCarfXml", "exportFatcaXml", "controllingPersonsList", "liveEval", "batchCsvFile", "tabSingle", "tabBatch", "tabCatalog", "catalogSearch", "addLedgerBtn", "exportLedgerCsv", "themeToggle"].forEach(function (id) {
+  assert.ok(html.indexOf("<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v6.0)</title>") !== -1);
+  ["presetClean", "presetUsCure", "presetCarfNfe", "presetFfiJoint", "fxApply", "exportCaseJson", "importCaseBtn", "exportCarfXml", "exportFatcaXml", "controllingPersonsList", "liveEval", "batchCsvFile", "tabSingle", "tabBatch", "tabCatalog", "catalogSearch", "addLedgerBtn", "exportLedgerCsv", "snapshotBtn", "themeToggle"].forEach(function (id) {
     assert.ok(html.indexOf('id="' + id + '"') !== -1, "Öğe eksik: " + id);
   });
 });
@@ -852,6 +852,43 @@ test("v5.0: RAM denetim defteri CSV çıktısı (BOM + formül enjeksiyon koruma
   assert.strictEqual(csv.charCodeAt(0), 0xFEFF);
   assert.ok(csv.indexOf("'=HYPERLINK") !== -1, "Formül enjeksiyonu etkisizleştirilmeli");
   assert.ok(csv.indexOf("F02, F05") !== -1);
+});
+
+test("v6.0: raporlama yönlendirme matrisi (FATCA / CRS / CARF)", function () {
+  var rec = {
+    musteriTipi: "T", entityClassification: "passive_nfe", productCategory: "crypto_carf",
+    controllingPersonDeclared: true, controllingPersonRole: "CRS801",
+    controllingPersonsList: "Ali Sentetik | CRS801 | DE | 86095742719 | 1982-04-10",
+    slots: [{ ulke: "TR", tin: "1234567890" }], ozbeyanTarihi: "2026-06-01"
+  };
+  var ev = ENGINE.evaluate(rec, { today: "2026-07-01" });
+  var rt = ENGINE.computeReportingRouting(rec, ev);
+  assert.strictEqual(rt.fatcaStatus, "NON_US");
+  assert.deepStrictEqual(rt.crsReportable, ["DE"]);
+  assert.strictEqual(rt.carfStatus, "IN_SCOPE_REPORTABLE");
+  assert.strictEqual(rt.actionStatus, "REPORT_READY");
+});
+
+test("v6.0: vaka farkı (diffCaseStates) TIN maskeleme ve Markdown denetim raporu", function () {
+  var diffs = ENGINE.diffCaseStates(
+    { birthCountry: "US", tin1: "10000001136", nonUsCert: false },
+    { birthCountry: "TR", tin1: "99999999999", nonUsCert: true }
+  );
+  assert.strictEqual(diffs.length, 3);
+  var tinDiff = diffs.find(function (d) { return d.field === "tin1"; });
+  assert.strictEqual(tinDiff.before, "***");
+  assert.strictEqual(tinDiff.after, "***");
+
+  var rec = {
+    fullName: "Gizli Kişi", musteriTipi: "G", vatandaslik: "TR", dogumUlkesi: "US",
+    ikamet: "TR", posta: "TR", slots: [{ ulke: "TR", tin: "10000001136" }], ozbeyanTarihi: "2026-06-01"
+  };
+  var ev = ENGINE.evaluate(rec, { today: "2026-08-20" });
+  var md = ENGINE.buildAuditMarkdown(rec, ev);
+  assert.ok(md.indexOf("## FATCA / CRS 2.0 & CARF Ön Kontrol Raporu (v6.0)") !== -1);
+  assert.ok(md.indexOf("CURE_REQUIRED") !== -1);
+  assert.strictEqual(md.indexOf("10000001136"), -1, "Markdown rapora TIN sızmamalı");
+  assert.strictEqual(md.indexOf("Gizli Kişi"), -1, "Markdown rapora ad sızmamalı");
 });
 
 if (failed) {

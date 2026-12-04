@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6LVlPZ8sKAmleIZpAR3APPkR7ldnxiBmysg+WS16CGY='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NE+xeoQ6EQYdz33JAhDByu/tQUC0svzIR6h1vWa+Uzo='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v5.0)</title>
+<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v6.0)</title>
 <style>
   :root {
     color-scheme: light;
@@ -374,6 +374,14 @@
   .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
   .drop-zone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; margin-bottom: 10px; border-radius: 10px; border: 1.5px dashed var(--line-strong); background: var(--card-subtle); font-size: 12.5px; color: var(--muted); transition: border-color .15s, background .15s; }
   .drop-zone.drag-over { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .routing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 8px; }
+  .routing-card { padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--card-subtle); }
+  .routing-lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 720; }
+  .routing-val { font-size: 12.5px; font-weight: 720; color: var(--ink); margin-top: 3px; word-break: break-word; }
+  .diff-box { margin: 10px 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent-soft); font-size: 12.5px; }
+  .diff-box strong { display: block; margin-bottom: 4px; color: var(--accent); }
+  .diff-box ul { margin: 4px 0 0; padding-left: 16px; }
+  @media (max-width: 640px) { .routing-grid { grid-template-columns: 1fr; } }
   @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
   footer.site-foot {
@@ -414,10 +422,10 @@
 <header class="site">
   <div>
     <div class="header-meta">
-      <p class="eyebrow">FATCA XML v2.0 · CRS XML v3.0 · CARF XML v2.0 · 90g Cure · Denetim Defteri</p>
+      <p class="eyebrow">FATCA · CRS 2.0 · CARF · Üçlü XML · Yönlendirme Matrisi · What-If Diff</p>
       <span class="trust-pill">%100 Çevrimdışı · Sıfır Ağ Çıkışı</span>
     </div>
-    <h1 data-i18n="title">FATCA / CRS 2.0 &amp; CARF Kontrol (v5.0)</h1>
+    <h1 data-i18n="title">FATCA / CRS 2.0 &amp; CARF Kontrol (v6.0)</h1>
     <p class="purpose" data-i18n="lead">Öz beyan makul mü; değilse hangi belge istenir — %100 çevrimdışı ön kontrol ve CRS XML v3.0 taslağı.</p>
   </div>
   <div class="header-controls">
@@ -614,6 +622,7 @@
       <button type="button" class="primary" id="run" data-i18n="run">Kontrol et</button>
       <button type="button" id="printReport">PDF Denetim Tutanağı</button>
       <button type="button" id="addLedgerBtn">Deftere Kaydet (RAM: 0)</button>
+      <button type="button" id="snapshotBtn">Baz Al (Diff)</button>
       <button type="button" id="exportCaseJson">Vaka JSON İndir (SHA-256)</button>
       <button type="button" id="importCaseBtn">Vaka JSON Yükle (İkinci Göz)</button>
       <input type="file" id="importCaseFile" accept=".json" style="display:none">
@@ -695,10 +704,11 @@ var findingFilter = "all";
 var batchFilter = "all";
 var catalogGroup = "all";
 var auditLedger = [];
+var baselineSnapshot = null;
 var liveTimer = null;
 var I18N = {
   tr: {
-    title: "FATCA / CRS 2.0 & CARF Kontrol (v5.0)",
+    title: "FATCA / CRS 2.0 & CARF Kontrol (v6.0)",
     lead: "Öz beyan makul mü; değilse hangi belge istenir — %100 çevrimdışı ön kontrol ve CRS XML v3.0 taslağı.",
     banner: "Varsayılan ortak ülke listesi GİB Yayın 485 (120 ülke) yedeğidir. Bölüm 5'ten güncel GİB/OECD listenizi ve aylık IRS FFI CSV dosyanızı çevrimdışı yükleyebilirsiniz.",
     s1: "Kişi bilgileri", name: "Ad soyad", type: "Hesap türü", ind: "Gerçek kişi", ent: "Tüzel kişi",
@@ -744,7 +754,7 @@ var I18N = {
     src: "Kaynak"
   },
   en: {
-    title: "FATCA / CRS 2.0 & CARF Check (v5.0)",
+    title: "FATCA / CRS 2.0 & CARF Check (v6.0)",
     lead: "Is the self-certification reasonable, and if not, which document to request — 100% offline pre-check & CRS XML v3.0 draft.",
     banner: "Default partner list is the GİB Pub. 485 (120 countries) fallback. Load your institution's current GİB/OECD list and monthly IRS FFI CSV offline in Section 5.",
     s1: "Person", name: "Full name", type: "Account type", ind: "Individual", ent: "Entity",
@@ -992,6 +1002,51 @@ function render(out) {
     track.appendChild(fill);
     meter.appendChild(track);
     box.appendChild(meter);
+
+    if (window.ENGINE && ENGINE.computeReportingRouting && ENGINE.formToRecord) {
+      var curForm = readForm();
+      var rt = ENGINE.computeReportingRouting(ENGINE.formToRecord(curForm), out);
+      var rGrid = document.createElement("div");
+      rGrid.className = "routing-grid";
+      [
+        { lbl: "FATCA (IRS)", val: rt.fatcaStatus },
+        { lbl: "CRS Raporlanabilir", val: rt.crsReportable.length ? rt.crsReportable.join(", ") : "Yok" },
+        { lbl: "CARF / Aksiyon", val: rt.carfStatus + " · " + rt.actionStatus }
+      ].forEach(function (cItem) {
+        var rc = document.createElement("div");
+        rc.className = "routing-card";
+        var rl = document.createElement("div");
+        rl.className = "routing-lbl";
+        rl.textContent = cItem.lbl;
+        var rv = document.createElement("div");
+        rv.className = "routing-val";
+        rv.textContent = cItem.val;
+        rc.appendChild(rl);
+        rc.appendChild(rv);
+        rGrid.appendChild(rc);
+      });
+      box.appendChild(rGrid);
+
+      if (baselineSnapshot && ENGINE.diffCaseStates) {
+        var diffs = ENGINE.diffCaseStates(baselineSnapshot.form, curForm);
+        var deltaScore = (out.score || 0) - (baselineSnapshot.score || 0);
+        var dBox = document.createElement("div");
+        dBox.className = "diff-box";
+        var dTitle = document.createElement("strong");
+        dTitle.textContent = "Baz Karşılaştırma (What-If / İkinci Göz Diff) · Skor Farkı: " + (deltaScore > 0 ? ("+" + deltaScore) : String(deltaScore)) + " · " + diffs.length + " alan değişti";
+        dBox.appendChild(dTitle);
+        if (diffs.length) {
+          var dUl = document.createElement("ul");
+          diffs.slice(0, 6).forEach(function (df) {
+            var dli = document.createElement("li");
+            dli.textContent = df.field + ": \"" + (df.before || "boş") + "\" → \"" + (df.after || "boş") + "\"";
+            dUl.appendChild(dli);
+          });
+          dBox.appendChild(dUl);
+        }
+        box.appendChild(dBox);
+      }
+    }
   }
   if (window.ENGINE && ENGINE.getReferenceStatus) {
     var rSt = ENGINE.getReferenceStatus();
@@ -1110,7 +1165,27 @@ function render(out) {
         }).catch(function () {});
       }
     });
-    det.appendChild(cpBtn);
+    var actRow = document.createElement("div");
+    actRow.className = "actions";
+    actRow.appendChild(cpBtn);
+    if (ENGINE.buildAuditMarkdown) {
+      var mdBtn = document.createElement("button");
+      mdBtn.type = "button";
+      mdBtn.textContent = LANG === "en" ? "Copy Markdown Audit Report" : "Markdown Denetim Raporu Kopyala";
+      mdBtn.addEventListener("click", function () {
+        var mdText = ENGINE.buildAuditMarkdown(ENGINE.formToRecord(readForm()), out);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(mdText).then(function () {
+            mdBtn.textContent = LANG === "en" ? "Copied MD" : "MD Kopyalandı";
+            setTimeout(function () {
+              mdBtn.textContent = LANG === "en" ? "Copy Markdown Audit Report" : "Markdown Denetim Raporu Kopyala";
+            }, 1600);
+          }).catch(function () {});
+        }
+      });
+      actRow.appendChild(mdBtn);
+    }
+    det.appendChild(actRow);
     box.appendChild(det);
   }
   var lim = document.createElement("p");
@@ -1676,7 +1751,10 @@ if ($("importCaseBtn") && $("importCaseFile")) {
       }
       setForm(parsed.payload.form || {});
       updateTinHint();
-      run();
+      var importedEval = ENGINE.checkForm(readForm(), {});
+      baselineSnapshot = { form: readForm(), score: importedEval.score || 0 };
+      if ($("snapshotBtn")) $("snapshotBtn").textContent = "Baz Aktif (Sıfırla)";
+      render(importedEval);
       if (st) {
         st.textContent = parsed.declaredHash && computed
           ? ("İkinci göz vakası yüklendi · SHA-256 doğrulandı (" + computed.slice(0, 16) + "…) · Tarih: " + (parsed.payload.exportedAt || "-"))
@@ -1925,6 +2003,22 @@ if ($("exportFatcaXml")) {
     } finally {
       URL.revokeObjectURL(url);
     }
+  });
+}
+
+if ($("snapshotBtn")) {
+  $("snapshotBtn").addEventListener("click", function () {
+    if (baselineSnapshot) {
+      baselineSnapshot = null;
+      $("snapshotBtn").textContent = "Baz Al (Diff)";
+      if (last && !last.blank) render(last);
+      return;
+    }
+    var cur = readForm();
+    var ev = last && !last.blank ? last : (window.ENGINE ? ENGINE.checkForm(cur, {}) : { score: 0 });
+    baselineSnapshot = { form: cur, score: ev.score || 0 };
+    $("snapshotBtn").textContent = "Baz Aktif (Sıfırla)";
+    if (!ev.blank) render(ev);
   });
 }
 

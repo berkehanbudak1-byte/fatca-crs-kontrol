@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8nl68fTq87UCOeHAwgBfkOkfAtDkTM6KDEv4WiQsjn0='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hfwmrdJiTAIW/+kM+9ravPgWd0VVDRI87kyEI72a90o='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v3.1)</title>
+<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v3.2)</title>
 <style>
   :root {
     color-scheme: light;
@@ -233,8 +233,8 @@
 <body>
 <header class="site">
   <div>
-    <p class="eyebrow">FATCA · CRS 2.0 · CARF · XML v3.0 · 90g Cure</p>
-    <h1 data-i18n="title">FATCA / CRS 2.0 &amp; CARF Kontrol (v3.1)</h1>
+    <p class="eyebrow">FATCA · CRS 2.0 · CARF · XML v3.0 · 90g Cure · FX · SHA-256 Vaka</p>
+    <h1 data-i18n="title">FATCA / CRS 2.0 &amp; CARF Kontrol (v3.2)</h1>
     <p class="purpose" data-i18n="lead">Öz beyan makul mü; değilse hangi belge istenir — %100 çevrimdışı ön kontrol ve CRS XML v3.0 taslağı.</p>
   </div>
   <button type="button" id="lang">English</button>
@@ -378,7 +378,7 @@
       <label class="c"><input type="checkbox" id="isJointAccount"> Ortak Hesap (CRS 2.0 Joint Account)</label>
     </div>
     <details style="margin-top:12px">
-      <summary style="cursor:pointer;font-weight:600;font-size:13px">Çevrimdışı Referans Paketleri (IRS FFI CSV &amp; Güncel GİB Listesi — Sıfır Ağ Çıkışı)</summary>
+      <summary style="cursor:pointer;font-weight:600;font-size:13px">Çevrimdışı Referans Paketleri &amp; Yıl Sonu Spot Kurlar (Sıfır Ağ Çıkışı)</summary>
       <div class="grid" style="margin-top:10px">
         <label class="f">IRS Aylık FFI Listesi (.csv / .txt)
           <input type="file" id="ffiCsvFile" accept=".csv,.txt"></label>
@@ -389,6 +389,19 @@
         <button type="button" id="clearRefPacks">Referans Paketlerini Sıfırla</button>
         <span class="note" id="refPackStatus">IRS FFI Listesi: Yüklü değil (F13 manuel) · GİB Liste: Yerleşik 2023</span>
       </div>
+      <div class="grid" style="margin-top:12px">
+        <label class="f">1 EUR → USD (Yıl sonu spot kur)
+          <input type="text" id="fxEurUsd" autocomplete="off" placeholder="1.08"></label>
+        <label class="f">1 TRY → USD (Yıl sonu spot kur)
+          <input type="text" id="fxTryUsd" autocomplete="off" placeholder="0.0285"></label>
+        <label class="f">1 GBP → USD (Yıl sonu spot kur)
+          <input type="text" id="fxGbpUsd" autocomplete="off" placeholder="1.27"></label>
+      </div>
+      <div class="actions" style="margin-top:10px">
+        <button type="button" id="fxApply">Spot Kurları Uygula (IGA VI.C.4)</button>
+        <button type="button" id="fxClear">Kurları Sıfırla</button>
+        <span class="note" id="fxStatus">Yıl sonu spot kur yüklü değil (USD dışı tutarlarda T04 manuel kalır).</span>
+      </div>
     </details>
   </section>
 
@@ -396,9 +409,13 @@
     <div class="actions">
       <button type="button" class="primary" id="run" data-i18n="run">Kontrol et</button>
       <button type="button" id="printReport">PDF Denetim Tutanağı</button>
+      <button type="button" id="exportCaseJson">Vaka JSON İndir (SHA-256)</button>
+      <button type="button" id="importCaseBtn">Vaka JSON Yükle (İkinci Göz)</button>
+      <input type="file" id="importCaseFile" accept=".json" style="display:none">
       <button type="button" id="sample" data-i18n="sample">Örnek doldur</button>
       <button type="button" id="clear" data-i18n="clear">Temizle</button>
     </div>
+    <p class="note" id="caseJsonStatus" style="margin-top:8px"></p>
     <div class="preset-bar">
       <span class="note">Kalibrasyon Senaryoları (Sentetik):</span>
       <button type="button" id="presetClean">Temiz TR (Makul)</button>
@@ -447,7 +464,7 @@ var last = null;
 var lastBatch = null;
 var I18N = {
   tr: {
-    title: "FATCA / CRS 2.0 & CARF Kontrol (v3.1)",
+    title: "FATCA / CRS 2.0 & CARF Kontrol (v3.2)",
     lead: "Öz beyan makul mü; değilse hangi belge istenir — %100 çevrimdışı ön kontrol ve CRS XML v3.0 taslağı.",
     banner: "Varsayılan ortak ülke listesi GİB Yayın 485 (120 ülke) yedeğidir. Bölüm 5'ten güncel GİB/OECD listenizi ve aylık IRS FFI CSV dosyanızı çevrimdışı yükleyebilirsiniz.",
     s1: "Kişi bilgileri", name: "Ad soyad", type: "Hesap türü", ind: "Gerçek kişi", ent: "Tüzel kişi",
@@ -493,7 +510,7 @@ var I18N = {
     src: "Kaynak"
   },
   en: {
-    title: "FATCA / CRS 2.0 & CARF Check (v3.1)",
+    title: "FATCA / CRS 2.0 & CARF Check (v3.2)",
     lead: "Is the self-certification reasonable, and if not, which document to request — 100% offline pre-check & CRS XML v3.0 draft.",
     banner: "Default partner list is the GİB Pub. 485 (120 countries) fallback. Load your institution's current GİB/OECD list and monthly IRS FFI CSV offline in Section 5.",
     s1: "Person", name: "Full name", type: "Account type", ind: "Individual", ent: "Entity",
@@ -567,7 +584,7 @@ function readForm() {
 function setForm(data) {
   Object.keys(data).forEach(function (k) {
     var el = $(k);
-    if (!el) return;
+    if (!el || el.type === "file") return;
     if (el.type === "checkbox") el.checked = data[k] === true;
     else el.value = data[k] == null ? "" : data[k];
   });
@@ -1103,6 +1120,119 @@ if ($("exportCrsXml")) {
     } finally {
       URL.revokeObjectURL(url);
     }
+  });
+}
+
+async function sha256Hex(str) {
+  if (!window.crypto || !window.crypto.subtle || typeof TextEncoder === "undefined") return "";
+  var buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(str || "")));
+  return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+}
+
+function updateFxStatus() {
+  var node = $("fxStatus");
+  if (!node || !window.ENGINE || !ENGINE.getFxRates) return;
+  var fx = ENGINE.getFxRates();
+  if (!fx.count) {
+    node.textContent = "Yıl sonu spot kur yüklü değil (USD dışı tutarlarda T04 manuel kalır).";
+  } else {
+    var pairs = Object.keys(fx.rates).map(function (k) { return "1 " + k + "=" + fx.rates[k] + " USD"; });
+    node.textContent = "Aktif spot kurlar (" + fx.source + "): " + pairs.join(" · ");
+  }
+}
+
+if ($("fxApply")) {
+  $("fxApply").addEventListener("click", function () {
+    if (!window.ENGINE || !ENGINE.setFxRates) return;
+    ENGINE.setFxRates({
+      EUR: $("fxEurUsd") ? $("fxEurUsd").value : "",
+      TRY: $("fxTryUsd") ? $("fxTryUsd").value : "",
+      GBP: $("fxGbpUsd") ? $("fxGbpUsd").value : ""
+    }, "Yıl sonu spot kur (manuel)");
+    updateFxStatus();
+    if (last && !last.blank) run();
+    if (lastBatch && $("batchCsv") && $("batchCsv").value.trim()) {
+      renderBatch(ENGINE.screenCsv($("batchCsv").value, {}));
+    }
+  });
+}
+if ($("fxClear")) {
+  $("fxClear").addEventListener("click", function () {
+    if (window.ENGINE && ENGINE.clearFxRates) ENGINE.clearFxRates();
+    if ($("fxEurUsd")) $("fxEurUsd").value = "";
+    if ($("fxTryUsd")) $("fxTryUsd").value = "";
+    if ($("fxGbpUsd")) $("fxGbpUsd").value = "";
+    updateFxStatus();
+    if (last && !last.blank) run();
+  });
+}
+
+if ($("exportCaseJson")) {
+  $("exportCaseJson").addEventListener("click", async function () {
+    if (!window.ENGINE || !ENGINE.buildCaseBundle) return;
+    var formState = readForm();
+    ["ffiCsvFile", "crsPartnersFile", "importCaseFile", "batchCsv"].forEach(function (k) { delete formState[k]; });
+    var evalOut = last && !last.blank ? last : ENGINE.checkForm(formState, {});
+    var bundle = ENGINE.buildCaseBundle(formState, evalOut, {});
+    var digest = await sha256Hex(bundle.canonicalPayload);
+    var outJson = JSON.stringify({ payload: bundle.payload, sha256: digest }, null, 2);
+    var blob = new Blob([outJson], { type: "application/json;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    try {
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "fatca-crs-vaka-" + todayStr() + ".json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+    var st = $("caseJsonStatus");
+    if (st) {
+      st.textContent = digest
+        ? ("Vaka JSON indirildi · SHA-256 mühür: " + digest.slice(0, 16) + "… (İkinci göz doğrulamasına hazır)")
+        : "Vaka JSON indirildi (bu ortamda Web Crypto SHA-256 kullanılamadı).";
+    }
+  });
+}
+
+if ($("importCaseBtn") && $("importCaseFile")) {
+  $("importCaseBtn").addEventListener("click", function () { $("importCaseFile").click(); });
+  $("importCaseFile").addEventListener("change", function (e) {
+    var file = e.target && e.target.files && e.target.files[0];
+    if (!file || typeof FileReader === "undefined") return;
+    var reader = new FileReader();
+    reader.onload = async function () {
+      var st = $("caseJsonStatus");
+      var parsed = ENGINE.parseCaseBundle(String(reader.result || ""));
+      if (!parsed.ok) {
+        if (st) st.textContent = "Vaka yüklenemedi: " + parsed.error;
+        return;
+      }
+      var computed = await sha256Hex(parsed.canonicalPayload);
+      if (parsed.declaredHash && computed && parsed.declaredHash !== computed) {
+        if (st) st.textContent = "BÜTÜNLÜK HATASI: SHA-256 mührü uyuşmuyor! Dosya dışarıda değiştirilmiş olabilir; vaka yüklenmedi.";
+        return;
+      }
+      if (parsed.payload.fxRates && Object.keys(parsed.payload.fxRates).length) {
+        ENGINE.setFxRates(parsed.payload.fxRates, "Vaka JSON spot kurları");
+        if ($("fxEurUsd") && parsed.payload.fxRates.EUR != null) $("fxEurUsd").value = String(parsed.payload.fxRates.EUR);
+        if ($("fxTryUsd") && parsed.payload.fxRates.TRY != null) $("fxTryUsd").value = String(parsed.payload.fxRates.TRY);
+        if ($("fxGbpUsd") && parsed.payload.fxRates.GBP != null) $("fxGbpUsd").value = String(parsed.payload.fxRates.GBP);
+        updateFxStatus();
+      }
+      setForm(parsed.payload.form || {});
+      updateTinHint();
+      run();
+      if (st) {
+        st.textContent = parsed.declaredHash && computed
+          ? ("İkinci göz vakası yüklendi · SHA-256 doğrulandı (" + computed.slice(0, 16) + "…) · Tarih: " + (parsed.payload.exportedAt || "-"))
+          : ("Vaka yüklendi (SHA-256 mühürsüz) · Tarih: " + (parsed.payload.exportedAt || "-"));
+      }
+    };
+    reader.readAsText(file, "utf-8");
+    e.target.value = "";
   });
 }
 

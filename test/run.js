@@ -671,10 +671,62 @@ test("v3.1: IGA Ek I VI.C hesap toplulaştırma ve CSV cure_durum sütunu", func
 
 test("v3.1: HTML sürüm başlığı ve kalibrasyon preset düğmeleri mevcut", function () {
   var html = fs.readFileSync(path.join(__dirname, "..", "FATCA-CRS-Kontrol.html"), "utf8");
-  assert.ok(html.indexOf("<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v3.1)</title>") !== -1);
-  ["presetClean", "presetUsCure", "presetCarfNfe", "presetFfiJoint"].forEach(function (id) {
-    assert.ok(html.indexOf('id="' + id + '"') !== -1, "Preset düğmesi eksik: " + id);
+  assert.ok(html.indexOf("<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v3.2)</title>") !== -1);
+  ["presetClean", "presetUsCure", "presetCarfNfe", "presetFfiJoint", "fxApply", "exportCaseJson", "importCaseBtn"].forEach(function (id) {
+    assert.ok(html.indexOf('id="' + id + '"') !== -1, "Düğme eksik: " + id);
   });
+});
+
+test("v3.2: çevrimdışı yıl sonu spot kur çevrimi ve çoklu para birimli IGA VI.C toplulaştırma", function () {
+  ENGINE.clearFxRates();
+  try {
+    var fxRes = ENGINE.setFxRates({ EUR: "1.10", TRY: "0.03", __proto__: "999" }, "TCMB 31.12");
+    assert.strictEqual(fxRes.loaded, 2);
+    assert.strictEqual(ENGINE.convertToUsd(1000000, "EUR"), 1100000);
+    var res = ENGINE.evaluate({
+      musteriTipi: "G", vatandaslik: "TR", dogumUlkesi: "TR", ikamet: "TR", posta: "TR",
+      slots: [{ ulke: "TR", tin: "10000001136" }],
+      bakiye: "1000000", bakiyePara: "EUR", hesapAcilis: "2012-01-01", ozbeyanTarihi: "2026-06-01"
+    }, { today: "2026-07-01" });
+    var ids = res.findings.map(function (f) { return f.id; });
+    assert.ok(ids.indexOf("T01") !== -1, "EUR->USD çevrimi T01 tetiklemeli");
+    assert.ok(ids.indexOf("T05") !== -1, "EUR->USD çevrimi T05 tetiklemeli");
+    var t04 = res.findings.find(function (f) { return f.id === "T04"; });
+    assert.strictEqual(t04.severity, "Düşük");
+
+    var csv = [
+      "musteri_no;ad_soyad;musteri_tipi;vatandaslik;dogum_ulkesi;ikamet_adresi_ulke;posta_adresi_ulke;mukimlik_ulke_1;tin_1;bakiye;bakiye_para;hesap_acilis;ozbeyan_tarihi",
+      "FX-01;Çoklu Kur Sentetik;G;TR;TR;TR;TR;TR;10000001136;500000;EUR;2012-01-01;2026-06-01",
+      "FX-01;Çoklu Kur Sentetik;G;TR;TR;TR;TR;TR;10000001136;20000000;TRY;2013-01-01;2026-06-01"
+    ].join("\n");
+    var batch = ENGINE.screenCsv(csv, { today: "2026-07-01" });
+    assert.strictEqual(batch.aggregations.length, 1);
+    assert.strictEqual(batch.aggregations[0].totalUsd, 1150000);
+    assert.strictEqual(batch.aggregations[0].thresholdFlag, "HIGH_VALUE_1M");
+  } finally {
+    ENGINE.clearFxRates();
+  }
+});
+
+test("v3.2: ikinci göz vaka JSON paketi, SHA-256 bütünlüğü ve prototype pollution koruması", function () {
+  var crypto = require("crypto");
+  var bundle = ENGINE.buildCaseBundle({ fullName: "Sentetik Vaka", res1: "TR" }, { verdict: { code: "ok" }, score: 0, findings: [] }, { exportedAt: "2026-12-04T06:00:00Z" });
+  var sha = crypto.createHash("sha256").update(bundle.canonicalPayload, "utf8").digest("hex");
+  var raw = JSON.stringify({ payload: bundle.payload, sha256: sha });
+  var parsed = ENGINE.parseCaseBundle(raw);
+  assert.strictEqual(parsed.ok, true);
+  assert.strictEqual(parsed.declaredHash, sha);
+  var recomputed = crypto.createHash("sha256").update(parsed.canonicalPayload, "utf8").digest("hex");
+  assert.strictEqual(recomputed, sha);
+
+  var tampered = JSON.parse(raw);
+  tampered.payload.form.fullName = "Degistirilmis";
+  var parsedTampered = ENGINE.parseCaseBundle(JSON.stringify(tampered));
+  var tamperedHash = crypto.createHash("sha256").update(parsedTampered.canonicalPayload, "utf8").digest("hex");
+  assert.notStrictEqual(tamperedHash, parsedTampered.declaredHash);
+
+  var bad = ENGINE.parseCaseBundle('{"payload":{"schema":"unknown"}}');
+  assert.strictEqual(bad.ok, false);
 });
 
 if (failed) {

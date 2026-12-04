@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NE+xeoQ6EQYdz33JAhDByu/tQUC0svzIR6h1vWa+Uzo='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-HzaDhfbpsLnRA865ZgVr8LoNvvm/0a773lDyUYI3xiY='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>FATCA / CRS 2.0 &amp; CARF Kontrol (v6.0)</title>
 <style>
@@ -423,28 +423,28 @@
   <div>
     <div class="header-meta">
       <p class="eyebrow">FATCA · CRS 2.0 · CARF · Üçlü XML · Yönlendirme Matrisi · What-If Diff</p>
-      <span class="trust-pill">%100 Çevrimdışı · Sıfır Ağ Çıkışı</span>
+      <span class="trust-pill" data-i18n="trustPill">%100 Çevrimdışı · Sıfır Ağ Çıkışı</span>
     </div>
     <h1 data-i18n="title">FATCA / CRS 2.0 &amp; CARF Kontrol (v6.0)</h1>
     <p class="purpose" data-i18n="lead">Öz beyan makul mü; değilse hangi belge istenir — %100 çevrimdışı ön kontrol ve CRS XML v3.0 taslağı.</p>
   </div>
   <div class="header-controls">
-    <button type="button" id="themeToggle" aria-label="Tema değiştir">Tema</button>
+    <button type="button" id="themeToggle" data-i18n="themeBtn" aria-label="Tema değiştir">Tema</button>
     <button type="button" id="lang">English</button>
   </div>
 </header>
 <nav class="mode-bar" aria-label="Çalışma Modu">
   <div class="mode-tabs" role="tablist">
-    <button type="button" class="mode-tab active" id="tabSingle" role="tab" aria-selected="true">Tekil Ön Kontrol</button>
-    <button type="button" class="mode-tab" id="tabBatch" role="tab" aria-selected="false">Toplu CSV &amp; XML Stüdyosu</button>
-    <button type="button" class="mode-tab" id="tabCatalog" role="tab" aria-selected="false">Kural Kataloğu</button>
+    <button type="button" class="mode-tab active" id="tabSingle" data-i18n="tabSingle" role="tab" aria-selected="true">Tekil Ön Kontrol</button>
+    <button type="button" class="mode-tab" id="tabBatch" data-i18n="tabBatch" role="tab" aria-selected="false">Toplu CSV &amp; XML Stüdyosu</button>
+    <button type="button" class="mode-tab" id="tabCatalog" data-i18n="tabCatalog" role="tab" aria-selected="false">Kural Kataloğu</button>
   </div>
   <div class="preset-bar">
-    <span class="note">Hızlı Kalibrasyon:</span>
-    <button type="button" id="presetClean">Temiz TR</button>
-    <button type="button" id="presetUsCure">ABD + 90g Cure</button>
-    <button type="button" id="presetCarfNfe">CARF / Pasif NFE</button>
-    <button type="button" id="presetFfiJoint">FFI GIIN + Ortak</button>
+    <span class="note" data-i18n="quickCalib">Hızlı Kalibrasyon:</span>
+    <button type="button" id="presetClean" data-i18n="pClean">Temiz TR</button>
+    <button type="button" id="presetUsCure" data-i18n="pUsCure">ABD + 90g Cure</button>
+    <button type="button" id="presetCarfNfe" data-i18n="pCarfNfe">CARF / Pasif NFE</button>
+    <button type="button" id="presetFfiJoint" data-i18n="pFfiJoint">FFI GIIN + Ortak</button>
   </div>
 </nav>
 <main>
@@ -550,69 +550,69 @@
   </section>
 
   <section class="card" id="v22Section">
-    <div class="card-h"><span class="step">5</span><h2>CRS 2.0 / CARF, FATCA GIIN &amp; Çevrimdışı Referans Paketleri</h2></div>
-    <p class="note">OECD CRS 2.0 (SEMP/CBDC, Kontrol Eden Kişi rol kodu CRS801–CRS807, Ortak Hesap), CARF (KVHS) ve IRS GIIN ön kontrolleri. Referans dosyaları yalnız yerel tarayıcı belleğinde (RAM) okunur.</p>
+    <div class="card-h"><span class="step">5</span><h2 data-i18n="v22Title">CRS 2.0 / CARF, FATCA GIIN &amp; Çevrimdışı Referans Paketleri</h2></div>
+    <p class="note" data-i18n="v22Note">OECD CRS 2.0 (SEMP/CBDC, Kontrol Eden Kişi rol kodu CRS801–CRS807, Ortak Hesap), CARF (KVHS) ve IRS GIIN ön kontrolleri. Referans dosyaları yalnız yerel tarayıcı belleğinde (RAM) okunur.</p>
     <div class="grid">
-      <label class="f">Ürün / Hesap Kategorisi
+      <label class="f"><span data-i18n="lblProd">Ürün / Hesap Kategorisi</span>
         <select id="productCategory">
-          <option value="traditional">Geleneksel Finansal Hesap</option>
-          <option value="emoney">Elektronik Para / CBDC (CRS 2.0 — SEMP)</option>
-          <option value="crypto_carf">Kripto Varlık / KVHS (OECD CARF)</option>
+          <option value="traditional" data-i18n="optTrad">Geleneksel Finansal Hesap</option>
+          <option value="emoney" data-i18n="optEmoney">Elektronik Para / CBDC (CRS 2.0 — SEMP)</option>
+          <option value="crypto_carf" data-i18n="optCarf">Kripto Varlık / KVHS (OECD CARF)</option>
         </select></label>
-      <label class="f">Tüzel Sınıflandırma
+      <label class="f"><span data-i18n="lblEntClass">Tüzel Sınıflandırma</span>
         <select id="entityClassification">
-          <option value="active_nfe">Aktif NFE (veya Gerçek Kişi)</option>
-          <option value="passive_nfe">Pasif NFE (Kontrol Eden Kişi Zorunlu)</option>
-          <option value="fi_giin">Finansal Kurum — FFI (FATCA GIIN)</option>
+          <option value="active_nfe" data-i18n="optActNfe">Aktif NFE (veya Gerçek Kişi)</option>
+          <option value="passive_nfe" data-i18n="optPasNfe">Pasif NFE (Kontrol Eden Kişi Zorunlu)</option>
+          <option value="fi_giin" data-i18n="optFfi">Finansal Kurum — FFI (FATCA GIIN)</option>
         </select></label>
-      <label class="f">FATCA GIIN (19 karakter)
+      <label class="f"><span data-i18n="lblGiin">FATCA GIIN (19 karakter)</span>
         <input type="text" id="giin" autocomplete="off" placeholder="98Q96B.00000.LE.792"></label>
-      <label class="f">Kontrol Eden Kişi Rolü (CRS 2.0)
+      <label class="f"><span data-i18n="lblCpRole">Kontrol Eden Kişi Rolü (CRS 2.0)</span>
         <select id="controllingPersonRole">
-          <option value="">— seçiniz —</option>
-          <option value="CRS801">CRS801: Mülkiyet Yoluyla Kontrol</option>
-          <option value="CRS802">CRS802: Diğer Yollarla Kontrol</option>
-          <option value="CRS803">CRS803: Üst Düzey Yönetici</option>
-          <option value="CRS804">CRS804: Trust — Kurucu (Settlor)</option>
-          <option value="CRS805">CRS805: Trust — Mütevelli (Trustee)</option>
-          <option value="CRS806">CRS806: Trust — Koruyucu (Protector)</option>
-          <option value="CRS807">CRS807: Trust — Lehtar (Beneficiary)</option>
+          <option value="">—</option>
+          <option value="CRS801">CRS801: Ownership / Mülkiyet</option>
+          <option value="CRS802">CRS802: Other Means / Diğer Yollar</option>
+          <option value="CRS803">CRS803: Senior Managing Official / Yönetici</option>
+          <option value="CRS804">CRS804: Trust — Settlor / Kurucu</option>
+          <option value="CRS805">CRS805: Trust — Trustee / Mütevelli</option>
+          <option value="CRS806">CRS806: Trust — Protector / Koruyucu</option>
+          <option value="CRS807">CRS807: Trust — Beneficiary / Lehtar</option>
         </select></label>
-      <label class="f">Kontrol Eden Kişi İkametgâhları
+      <label class="f"><span data-i18n="lblCpCountries">Kontrol Eden Kişi İkametgâhları</span>
         <input type="text" id="controllingPersonCountries" autocomplete="off" placeholder="TR, DE, US"></label>
-      <label class="f">Ortak Hesap Sahibi Sayısı
+      <label class="f"><span data-i18n="lblJointCnt">Ortak Hesap Sahibi Sayısı</span>
         <input type="text" id="jointHolderCount" autocomplete="off" placeholder="2"></label>
     </div>
     <div class="actions" style="margin-top:10px">
-      <label class="c"><input type="checkbox" id="controllingPersonDeclared"> Kontrol eden kişi öz beyanı alındı</label>
-      <label class="c"><input type="checkbox" id="isJointAccount"> Ortak Hesap (CRS 2.0 Joint Account)</label>
+      <label class="c"><input type="checkbox" id="controllingPersonDeclared"> <span data-i18n="chkCpDecl">Kontrol eden kişi öz beyanı alındı</span></label>
+      <label class="c"><input type="checkbox" id="isJointAccount"> <span data-i18n="chkJoint">Ortak Hesap (CRS 2.0 Joint Account)</span></label>
     </div>
-    <label class="f" style="margin-top:10px">Çoklu Kontrol Eden Kişi Listesi (Pasif NFE — her satır: Ad Soyad | CRS801..807 | Ülke | TIN | Doğum Tarihi)
+    <label class="f" style="margin-top:10px"><span data-i18n="lblCpList">Çoklu Kontrol Eden Kişi Listesi (Pasif NFE — her satır: Ad Soyad | CRS801..807 | Ülke | TIN | Doğum Tarihi)</span>
       <textarea id="controllingPersonsList" rows="3" spellcheck="false" autocomplete="off" placeholder="Ali Örnek | CRS801 | DE | 86095742719 | 1982-04-10"></textarea></label>
     <details class="ref-accordion">
-      <summary>Çevrimdışı Referans Paketleri &amp; Yıl Sonu Spot Kurlar (Sıfır Ağ Çıkışı)</summary>
+      <summary data-i18n="refSummary">Çevrimdışı Referans Paketleri &amp; Yıl Sonu Spot Kurlar (Sıfır Ağ Çıkışı)</summary>
       <div class="grid" style="margin-top:10px">
-        <label class="f">IRS Aylık FFI Listesi (.csv / .txt)
+        <label class="f"><span data-i18n="lblFfiCsv">IRS Aylık FFI Listesi (.csv / .txt)</span>
           <input type="file" id="ffiCsvFile" accept=".csv,.txt"></label>
-        <label class="f">Güncel GİB / OECD Ortak Ülke Listesi (.txt / .csv / .json)
+        <label class="f"><span data-i18n="lblCrsPartners">Güncel GİB / OECD Ortak Ülke Listesi (.txt / .csv / .json)</span>
           <input type="file" id="crsPartnersFile" accept=".txt,.csv,.json"></label>
       </div>
       <div class="actions" style="margin-top:10px">
-        <button type="button" id="clearRefPacks">Referans Paketlerini Sıfırla</button>
+        <button type="button" id="clearRefPacks" data-i18n="btnClearRef">Referans Paketlerini Sıfırla</button>
         <span class="note" id="refPackStatus">IRS FFI Listesi: Yüklü değil (F13 manuel) · GİB Liste: Yerleşik 2023</span>
       </div>
       <div class="grid" style="margin-top:12px">
-        <label class="f">1 EUR → USD (Yıl sonu spot kur)
+        <label class="f">1 EUR → USD (Spot FX)
           <input type="text" id="fxEurUsd" autocomplete="off" placeholder="1.08"></label>
-        <label class="f">1 TRY → USD (Yıl sonu spot kur)
+        <label class="f">1 TRY → USD (Spot FX)
           <input type="text" id="fxTryUsd" autocomplete="off" placeholder="0.0285"></label>
-        <label class="f">1 GBP → USD (Yıl sonu spot kur)
+        <label class="f">1 GBP → USD (Spot FX)
           <input type="text" id="fxGbpUsd" autocomplete="off" placeholder="1.27"></label>
       </div>
       <div class="actions" style="margin-top:10px">
-        <button type="button" id="fxApply">Spot Kurları Uygula (IGA VI.C.4)</button>
-        <button type="button" id="fxClear">Kurları Sıfırla</button>
-        <span class="note" id="fxStatus">Yıl sonu spot kur yüklü değil (USD dışı tutarlarda T04 manuel kalır).</span>
+        <button type="button" id="fxApply" data-i18n="btnFxApply">Spot Kurları Uygula (IGA VI.C.4)</button>
+        <button type="button" id="fxClear" data-i18n="btnFxClear">Kurları Sıfırla</button>
+        <span class="note" id="fxStatus" data-i18n="fxNone">Yıl sonu spot kur yüklü değil (USD dışı tutarlarda T04 manuel kalır).</span>
       </div>
     </details>
   </section>
@@ -620,15 +620,15 @@
   <section class="card action-dock">
     <div class="actions">
       <button type="button" class="primary" id="run" data-i18n="run">Kontrol et</button>
-      <button type="button" id="printReport">PDF Denetim Tutanağı</button>
+      <button type="button" id="printReport" data-i18n="btnPrint">PDF Denetim Tutanağı</button>
       <button type="button" id="addLedgerBtn">Deftere Kaydet (RAM: 0)</button>
-      <button type="button" id="snapshotBtn">Baz Al (Diff)</button>
-      <button type="button" id="exportCaseJson">Vaka JSON İndir (SHA-256)</button>
-      <button type="button" id="importCaseBtn">Vaka JSON Yükle (İkinci Göz)</button>
+      <button type="button" id="snapshotBtn" data-i18n="btnSnap">Baz Al (Diff)</button>
+      <button type="button" id="exportCaseJson" data-i18n="btnExportCase">Vaka JSON İndir (SHA-256)</button>
+      <button type="button" id="importCaseBtn" data-i18n="btnImportCase">Vaka JSON Yükle (İkinci Göz)</button>
       <input type="file" id="importCaseFile" accept=".json" style="display:none">
       <button type="button" id="sample" data-i18n="sample">Örnek doldur</button>
       <button type="button" class="subtle-danger" id="clear" data-i18n="clear">Temizle</button>
-      <label class="c" style="margin-left:auto;padding:6px 10px"><input type="checkbox" id="liveEval" checked> Canlı Kontrol</label>
+      <label class="c" style="margin-left:auto;padding:6px 10px"><input type="checkbox" id="liveEval" checked> <span data-i18n="lblLiveEval">Canlı Kontrol</span></label>
     </div>
     <p class="note" id="caseJsonStatus" style="margin-top:8px;margin-bottom:0"></p>
   </section>
@@ -639,13 +639,13 @@
     <div class="empty-box" data-i18n="empty">Henüz sonuç yok. Kontrol et düğmesine basın.</div>
   </section>
   <section class="card" id="ledgerCard">
-    <div class="card-h"><span class="step">LOG</span><h2>Oturum Denetim Defteri (Yalnız RAM)</h2></div>
-    <p class="note">Kayıtlar diske veya sunucuya yazılmaz; sekme kapanınca silinir. TIN saklanmaz.</p>
+    <div class="card-h"><span class="step">LOG</span><h2 data-i18n="ledgerTitle">Oturum Denetim Defteri (Yalnız RAM)</h2></div>
+    <p class="note" data-i18n="ledgerNote">Kayıtlar diske veya sunucuya yazılmaz; sekme kapanınca silinir. TIN saklanmaz.</p>
     <div class="actions" style="margin-bottom:10px">
-      <button type="button" id="exportLedgerCsv">Defteri CSV İndir</button>
-      <button type="button" class="subtle-danger" id="clearLedgerBtn">Defteri Temizle</button>
+      <button type="button" id="exportLedgerCsv" data-i18n="btnExportLedger">Defteri CSV İndir</button>
+      <button type="button" class="subtle-danger" id="clearLedgerBtn" data-i18n="btnClearLedger">Defteri Temizle</button>
     </div>
-    <div id="ledgerOut"><p class="note">Henüz kayıt eklenmedi.</p></div>
+    <div id="ledgerOut"><p class="note" data-i18n="ledgerEmpty">Henüz kayıt eklenmedi.</p></div>
   </section>
   </aside>
   </div>
@@ -654,7 +654,7 @@
     <div class="card-h"><span class="step">CSV</span><h2 data-i18n="batch">Toplu kontrol</h2></div>
     <p class="note" data-i18n="batchNote">Yalnızca örnek veri yapıştırın. Gerçek müşteri dosyasını bu kutuya koymayın. Sonuç CSV'si noktalı virgül kullanır.</p>
     <div class="drop-zone" id="batchDropZone">
-      <span>CSV dosyasını buraya sürükleyip bırakın veya seçin (%100 yerel tarayıcı belleğinde işlenir)</span>
+      <span data-i18n="dropHint">CSV dosyasını buraya sürükleyip bırakın veya seçin (%100 yerel tarayıcı belleğinde işlenir)</span>
       <input type="file" id="batchCsvFile" accept=".csv,.txt">
     </div>
     <textarea id="batchCsv" rows="5" spellcheck="false" autocomplete="off"></textarea>
@@ -662,27 +662,27 @@
       <button type="button" class="primary" id="runBatch" data-i18n="runBatch">Toplu kontrol et</button>
       <button type="button" id="loadSample" data-i18n="loadSample">Örnek CSV</button>
       <button type="button" id="saveBatch" data-i18n="saveBatch">Sonuç CSV indir</button>
-      <button type="button" id="exportCrsXml">CRS XML v3.0 Ön Doğrula &amp; İndir</button>
-      <button type="button" id="exportCarfXml">CARF XML v2.0 Ön Doğrula &amp; İndir</button>
-      <button type="button" id="exportFatcaXml">FATCA XML v2.0 Ön Doğrula &amp; İndir</button>
+      <button type="button" id="exportCrsXml" data-i18n="btnCrsXml">CRS XML v3.0 Ön Doğrula &amp; İndir</button>
+      <button type="button" id="exportCarfXml" data-i18n="btnCarfXml">CARF XML v2.0 Ön Doğrula &amp; İndir</button>
+      <button type="button" id="exportFatcaXml" data-i18n="btnFatcaXml">FATCA XML v2.0 Ön Doğrula &amp; İndir</button>
     </div>
     <div class="grid" style="margin-top:10px">
-      <label class="f">Raporlayan Kurum Adı (XML ReportingFI)
+      <label class="f"><span data-i18n="lblFiName">Raporlayan Kurum Adı (XML ReportingFI)</span>
         <input type="text" id="xmlFiName" autocomplete="off" placeholder="Anadolu Bank A.Ş."></label>
-      <label class="f">Kurum VKN / GIIN (SendingCompanyIN)
+      <label class="f"><span data-i18n="lblFiIn">Kurum VKN / GIIN (SendingCompanyIN)</span>
         <input type="text" id="xmlFiIn" autocomplete="off" placeholder="1234567890"></label>
     </div>
-    <p class="note" id="xmlStatusOut" style="margin-top:8px">OECD CRS XML Schema v3.0 taslağı (tek form veya toplu CSV) için hazır.</p>
+    <p class="note" id="xmlStatusOut" data-i18n="xmlReady" style="margin-top:8px">OECD CRS XML v3.0, CARF XML v2.0 ve IRS FATCA XML v2.0 taslakları için hazır.</p>
     <div id="batchOut" style="margin-top:14px"></div>
   </section>
 
   <section class="card view-hidden" id="catalogView">
-    <div class="card-h"><span class="step">KAT</span><h2>İnteraktif Kural Kataloğu &amp; Mevzuat Dayanakları</h2></div>
-    <p class="note">Motordaki tüm FATCA, CRS 1.0/2.0, CARF, Eşik ve Değişen Koşul kuralları, beklenen belgeler ve mevzuat kaynakları.</p>
+    <div class="card-h"><span class="step">KAT</span><h2 data-i18n="catTitle">İnteraktif Kural Kataloğu &amp; Mevzuat Dayanakları</h2></div>
+    <p class="note" data-i18n="catNote">Motordaki tüm FATCA, CRS 1.0/2.0, CARF, Eşik ve Değişen Koşul kuralları, beklenen belgeler ve mevzuat kaynakları.</p>
     <div class="grid two" style="margin-bottom:12px">
-      <label class="f">Kural Ara (ID, başlık, belge veya mevzuat)
-        <input type="text" id="catalogSearch" autocomplete="off" placeholder="Örn: F13, CARF, GIIN, T01, W-8BEN"></label>
-      <div class="f"><span>Kural Grubu</span><div class="filter-row" id="catalogFilters" style="margin:4px 0 0"></div></div>
+      <label class="f"><span data-i18n="catSearchLbl">Kural Ara (ID, başlık, belge veya mevzuat)</span>
+        <input type="text" id="catalogSearch" autocomplete="off" placeholder="F13, CARF, GIIN, T01, W-8BEN"></label>
+      <div class="f"><span data-i18n="catGroupLbl">Kural Grubu</span><div class="filter-row" id="catalogFilters" style="margin:4px 0 0"></div></div>
     </div>
     <div id="catalogOut"></div>
   </section>
@@ -751,7 +751,32 @@ var I18N = {
     foot2: "Ayrıntılı kural tablosu docs/kapsam.md dosyasındadır. Bölüm 5'ten kendi güncel GİB/OECD ülke listenizi ve IRS FFI CSV'nizi çevrimdışı yükleyebilirsiniz.",
     batchEmpty: "İşlenecek satır yok.",
     colNo: "Satır", colName: "Ad", colVerdict: "Karar", colRules: "Kurallar",
-    src: "Kaynak"
+    src: "Kaynak",
+    trustPill: "%100 Çevrimdışı · Sıfır Ağ Çıkışı", themeBtn: "Tema",
+    tabSingle: "Tekil Ön Kontrol", tabBatch: "Toplu CSV & XML Stüdyosu", tabCatalog: "Kural Kataloğu",
+    quickCalib: "Hızlı Kalibrasyon:", pClean: "Temiz TR", pUsCure: "ABD + 90g Cure", pCarfNfe: "CARF / Pasif NFE", pFfiJoint: "FFI GIIN + Ortak",
+    v22Title: "CRS 2.0 / CARF, FATCA GIIN & Çevrimdışı Referans Paketleri",
+    v22Note: "OECD CRS 2.0 (SEMP/CBDC, Kontrol Eden Kişi rol kodu CRS801–CRS807, Ortak Hesap), CARF (KVHS) ve IRS GIIN ön kontrolleri. Referans dosyaları yalnız yerel tarayıcı belleğinde (RAM) okunur.",
+    lblProd: "Ürün / Hesap Kategorisi", optTrad: "Geleneksel Finansal Hesap", optEmoney: "Elektronik Para / CBDC (CRS 2.0 — SEMP)", optCarf: "Kripto Varlık / KVHS (OECD CARF)",
+    lblEntClass: "Tüzel Sınıflandırma", optActNfe: "Aktif NFE (veya Gerçek Kişi)", optPasNfe: "Pasif NFE (Kontrol Eden Kişi Zorunlu)", optFfi: "Finansal Kurum — FFI (FATCA GIIN)",
+    lblGiin: "FATCA GIIN (19 karakter)", lblCpRole: "Kontrol Eden Kişi Rolü (CRS 2.0)", lblCpCountries: "Kontrol Eden Kişi İkametgâhları", lblJointCnt: "Ortak Hesap Sahibi Sayısı",
+    chkCpDecl: "Kontrol eden kişi öz beyanı alındı", chkJoint: "Ortak Hesap (CRS 2.0 Joint Account)",
+    lblCpList: "Çoklu Kontrol Eden Kişi Listesi (Pasif NFE — her satır: Ad Soyad | CRS801..807 | Ülke | TIN | Doğum Tarihi)",
+    refSummary: "Çevrimdışı Referans Paketleri & Yıl Sonu Spot Kurlar (Sıfır Ağ Çıkışı)",
+    lblFfiCsv: "IRS Aylık FFI Listesi (.csv / .txt)", lblCrsPartners: "Güncel GİB / OECD Ortak Ülke Listesi (.txt / .csv / .json)",
+    btnClearRef: "Referans Paketlerini Sıfırla", btnFxApply: "Spot Kurları Uygula (IGA VI.C.4)", btnFxClear: "Kurları Sıfırla",
+    fxNone: "Yıl sonu spot kur yüklü değil (USD dışı tutarlarda T04 manuel kalır).",
+    btnPrint: "PDF Denetim Tutanağı", btnSnap: "Baz Al (Diff)", btnExportCase: "Vaka JSON İndir (SHA-256)", btnImportCase: "Vaka JSON Yükle (İkinci Göz)",
+    lblLiveEval: "Canlı Kontrol", ledgerTitle: "Oturum Denetim Defteri (Yalnız RAM)",
+    ledgerNote: "Kayıtlar diske veya sunucuya yazılmaz; sekme kapanınca silinir. TIN saklanmaz.",
+    btnExportLedger: "Defteri CSV İndir", btnClearLedger: "Defteri Temizle", ledgerEmpty: "Henüz kayıt eklenmedi.",
+    dropHint: "CSV dosyasını buraya sürükleyip bırakın veya seçin (%100 yerel tarayıcı belleğinde işlenir)",
+    btnCrsXml: "CRS XML v3.0 Ön Doğrula & İndir", btnCarfXml: "CARF XML v2.0 Ön Doğrula & İndir", btnFatcaXml: "FATCA XML v2.0 Ön Doğrula & İndir",
+    lblFiName: "Raporlayan Kurum Adı (XML ReportingFI)", lblFiIn: "Kurum VKN / GIIN (SendingCompanyIN)",
+    xmlReady: "OECD CRS XML v3.0, CARF XML v2.0 ve IRS FATCA XML v2.0 taslakları için hazır.",
+    catTitle: "İnteraktif Kural Kataloğu & Mevzuat Dayanakları",
+    catNote: "Motordaki tüm FATCA, CRS 1.0/2.0, CARF, Eşik ve Değişen Koşul kuralları, beklenen belgeler ve mevzuat kaynakları.",
+    catSearchLbl: "Kural Ara (ID, başlık, belge veya mevzuat)", catGroupLbl: "Kural Grubu"
   },
   en: {
     title: "FATCA / CRS 2.0 & CARF Check (v6.0)",
@@ -797,7 +822,32 @@ var I18N = {
     foot2: "The rule table is in docs/kapsam.md. Load your own current GİB/OECD partner list and IRS FFI CSV offline in Section 5.",
     batchEmpty: "No rows to process.",
     colNo: "Row", colName: "Name", colVerdict: "Verdict", colRules: "Rules",
-    src: "Source"
+    src: "Source",
+    trustPill: "100% Offline · Zero Exfiltration", themeBtn: "Theme",
+    tabSingle: "Single Pre-Check", tabBatch: "Batch CSV & XML Studio", tabCatalog: "Rule Catalog",
+    quickCalib: "Quick Presets:", pClean: "Clean TR", pUsCure: "US + 90d Cure", pCarfNfe: "CARF / Passive NFE", pFfiJoint: "FFI GIIN + Joint",
+    v22Title: "CRS 2.0 / CARF, FATCA GIIN & Offline Reference Packs",
+    v22Note: "OECD CRS 2.0 (SEMP/CBDC, Controlling Person roles CRS801–CRS807, Joint Account), CARF (RCASP) and IRS GIIN pre-checks. Reference files stay strictly in local browser RAM.",
+    lblProd: "Product / Account Category", optTrad: "Traditional Financial Account", optEmoney: "E-Money / CBDC (CRS 2.0 — SEMP)", optCarf: "Crypto-Asset / RCASP (OECD CARF)",
+    lblEntClass: "Entity Classification", optActNfe: "Active NFE (or Individual)", optPasNfe: "Passive NFE (Controlling Person Required)", optFfi: "Financial Institution — FFI (FATCA GIIN)",
+    lblGiin: "FATCA GIIN (19 chars)", lblCpRole: "Controlling Person Role (CRS 2.0)", lblCpCountries: "Controlling Person Tax Residences", lblJointCnt: "Joint Account Holder Count",
+    chkCpDecl: "Controlling Person self-certification obtained", chkJoint: "Joint Account (CRS 2.0)",
+    lblCpList: "Multi-Controlling Person List (Passive NFE — per line: Full Name | CRS801..807 | Country | TIN | DOB)",
+    refSummary: "Offline Reference Packs & Year-End Spot FX Rates (Zero Network Calls)",
+    lblFfiCsv: "IRS Monthly FFI List (.csv / .txt)", lblCrsPartners: "Current GİB / OECD Partner List (.txt / .csv / .json)",
+    btnClearRef: "Reset Reference Packs", btnFxApply: "Apply Spot FX (IGA VI.C.4)", btnFxClear: "Clear FX",
+    fxNone: "No year-end spot FX loaded (non-USD balances remain manual under T04).",
+    btnPrint: "PDF Audit Report", btnSnap: "Set Baseline (Diff)", btnExportCase: "Export Case JSON (SHA-256)", btnImportCase: "Import Case JSON (2nd Eye)",
+    lblLiveEval: "Live Check", ledgerTitle: "Session Audit Ledger (RAM Only)",
+    ledgerNote: "Never written to disk or server; wiped when the tab closes. No raw TINs stored.",
+    btnExportLedger: "Export Ledger CSV", btnClearLedger: "Clear Ledger", ledgerEmpty: "No entries logged yet.",
+    dropHint: "Drag & drop a CSV file here or browse (processed 100% in local browser memory)",
+    btnCrsXml: "Validate & Export CRS XML v3.0", btnCarfXml: "Validate & Export CARF XML v2.0", btnFatcaXml: "Validate & Export FATCA XML v2.0",
+    lblFiName: "Reporting Institution Name (ReportingFI)", lblFiIn: "Institution TIN / GIIN (SendingCompanyIN)",
+    xmlReady: "Ready for OECD CRS XML v3.0, CARF XML v2.0 and IRS FATCA XML v2.0 drafts.",
+    catTitle: "Interactive Rule Catalog & Regulatory Sources",
+    catNote: "All FATCA, CRS 1.0/2.0, CARF, Threshold and Change-in-Circumstances rules, required documents and statutory citations.",
+    catSearchLbl: "Search Rules (ID, title, document or source)", catGroupLbl: "Rule Group"
   }
 };
 
@@ -812,8 +862,10 @@ function applyLang() {
     if (I18N[LANG][key]) el.textContent = I18N[LANG][key];
   });
   $("lang").textContent = LANG === "en" ? "Türkçe" : "English";
+  if ($("addLedgerBtn")) $("addLedgerBtn").textContent = (LANG === "en" ? "Log to Ledger (RAM: " : "Deftere Kaydet (RAM: ") + auditLedger.length + ")";
   if (last) render(last);
   if (lastBatch) renderBatch(lastBatch);
+  if ($("catalogView") && !$("catalogView").classList.contains("view-hidden")) renderCatalog();
 }
 
 function readForm() {
@@ -2020,6 +2072,14 @@ if ($("snapshotBtn")) {
     $("snapshotBtn").textContent = "Baz Aktif (Sıfırla)";
     if (!ev.blank) render(ev);
   });
+}
+
+if (typeof URLSearchParams !== "undefined") {
+  var qLang = new URLSearchParams(window.location.search).get("lang");
+  if (qLang && qLang.toLowerCase() === "en") {
+    LANG = "en";
+    applyLang();
+  }
 }
 
 fetch("data/crs-partners.json").then(function (r) {

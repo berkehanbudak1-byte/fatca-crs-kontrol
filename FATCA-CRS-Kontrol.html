@@ -9,77 +9,83 @@
 <style>
   :root {
     color-scheme: light;
-    --bg: #f3f5f9;
-    --bg-accent: #e5edf7;
+    --bg: #f6f7fb;
+    --bg-accent: #dfe8f9;
+    --bg-accent-2: #e3f4ef;
     --card: #ffffff;
-    --card-subtle: #f8fafc;
-    --ink: #0f1c2e;
-    --muted: #52637a;
-    --line: #dbe3ee;
-    --line-strong: #c2cfe0;
-    --accent: #0f3460;
-    --accent-hover: #164882;
-    --accent-soft: #eaf1fb;
-    --ok: #0d7a47;
-    --ok-soft: #e8f7ef;
-    --bad: #be1e2d;
-    --bad-soft: #fdecee;
-    --man: #b45309;
-    --man-soft: #fef5e7;
+    --card-subtle: #f8fafd;
+    --ink: #0f172a;
+    --muted: #4b5d78;
+    --line: #dfe6f1;
+    --line-strong: #c3d0e4;
+    --accent: #1d4ed8;
+    --accent-2: #0f2d5c;
+    --accent-hover: #1e40af;
+    --accent-soft: #eaf0ff;
+    --ok: #0b7a5c;
+    --ok-soft: #e6f7f1;
+    --bad: #c81e3a;
+    --bad-soft: #feecef;
+    --man: #c2610c;
+    --man-soft: #fef4e6;
     --input: #ffffff;
-    --shadow: 0 1px 2px rgba(15, 28, 46, .04), 0 8px 24px rgba(15, 28, 46, .05);
-    --shadow-lg: 0 4px 12px rgba(15, 28, 46, .06), 0 16px 36px rgba(15, 28, 46, .08);
-    --focus: #1d6fbf;
+    --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 28px rgba(29, 78, 216, .05);
+    --shadow-lg: 0 6px 18px rgba(15, 23, 42, .08), 0 18px 40px rgba(29, 78, 216, .09);
+    --focus: #2563eb;
     --radius: 14px;
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #0b1118;
-    --bg-accent: #131e2c;
-    --card: #131c27;
-    --card-subtle: #182331;
-    --ink: #ecf2f9;
-    --muted: #93a7be;
-    --line: #243345;
-    --line-strong: #32465e;
-    --accent: #7ab3ef;
-    --accent-hover: #9bc7f5;
-    --accent-soft: #18293d;
+    --bg: #080d16;
+    --bg-accent: #122240;
+    --bg-accent-2: #0d2a2a;
+    --card: #0f1726;
+    --card-subtle: #152033;
+    --ink: #f1f5f9;
+    --muted: #94a9c4;
+    --line: #1f2f46;
+    --line-strong: #2d4261;
+    --accent: #60a5fa;
+    --accent-2: #38bdf8;
+    --accent-hover: #93c5fd;
+    --accent-soft: #142540;
     --ok: #34d399;
-    --ok-soft: #102a22;
+    --ok-soft: #0d2b24;
     --bad: #fb7185;
-    --bad-soft: #31151d;
+    --bad-soft: #33131e;
     --man: #fbbf24;
-    --man-soft: #2e2412;
-    --input: #0e1620;
-    --shadow: 0 1px 3px rgba(0, 0, 0, .28);
-    --shadow-lg: 0 12px 32px rgba(0, 0, 0, .38);
-    --focus: #7ab3ef;
+    --man-soft: #2f2310;
+    --input: #0b1220;
+    --shadow: 0 2px 6px rgba(0, 0, 0, .35);
+    --shadow-lg: 0 14px 36px rgba(0, 0, 0, .48);
+    --focus: #60a5fa;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       color-scheme: dark;
-      --bg: #0b1118;
-      --bg-accent: #131e2c;
-      --card: #131c27;
-      --card-subtle: #182331;
-      --ink: #ecf2f9;
-      --muted: #93a7be;
-      --line: #243345;
-      --line-strong: #32465e;
-      --accent: #7ab3ef;
-      --accent-hover: #9bc7f5;
-      --accent-soft: #18293d;
+      --bg: #080d16;
+      --bg-accent: #122240;
+      --bg-accent-2: #0d2a2a;
+      --card: #0f1726;
+      --card-subtle: #152033;
+      --ink: #f1f5f9;
+      --muted: #94a9c4;
+      --line: #1f2f46;
+      --line-strong: #2d4261;
+      --accent: #60a5fa;
+      --accent-2: #38bdf8;
+      --accent-hover: #93c5fd;
+      --accent-soft: #142540;
       --ok: #34d399;
-      --ok-soft: #102a22;
+      --ok-soft: #0d2b24;
       --bad: #fb7185;
-      --bad-soft: #31151d;
+      --bad-soft: #33131e;
       --man: #fbbf24;
-      --man-soft: #2e2412;
-      --input: #0e1620;
-      --shadow: 0 1px 3px rgba(0, 0, 0, .28);
-      --shadow-lg: 0 12px 32px rgba(0, 0, 0, .38);
-      --focus: #7ab3ef;
+      --man-soft: #2f2310;
+      --input: #0b1220;
+      --shadow: 0 2px 6px rgba(0, 0, 0, .35);
+      --shadow-lg: 0 14px 36px rgba(0, 0, 0, .48);
+      --focus: #60a5fa;
     }
   }
   * { box-sizing: border-box; }
@@ -88,7 +94,8 @@
     margin: 0;
     font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
     background:
-      radial-gradient(1200px 420px at 8% -12%, var(--bg-accent), transparent 62%),
+      radial-gradient(960px 380px at 6% -8%, var(--bg-accent), transparent 60%),
+      radial-gradient(760px 340px at 94% -6%, var(--bg-accent-2), transparent 58%),
       var(--bg);
     color: var(--ink);
     line-height: 1.5;
@@ -183,8 +190,8 @@
     outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
-  button.primary { background: var(--accent); color: #fff; border-color: transparent; box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 28%, transparent); }
-  button.primary:hover { background: var(--accent-hover); border-color: transparent; }
+  button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border-color: transparent; box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 30%, transparent); }
+  button.primary:hover { filter: brightness(1.06); border-color: transparent; }
   button.subtle-danger:hover { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
   :root[data-theme="dark"] button.primary { color: #0b1118; }
   @media (prefers-color-scheme: dark) {

@@ -671,8 +671,8 @@ test("v3.1: IGA Ek I VI.C hesap toplulaştırma ve CSV cure_durum sütunu", func
 
 test("v3.1: HTML sürüm başlığı ve kalibrasyon preset düğmeleri mevcut", function () {
   var html = fs.readFileSync(path.join(__dirname, "..", "FATCA-CRS-Kontrol.html"), "utf8");
-  assert.ok(html.indexOf("<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v3.3)</title>") !== -1);
-  ["presetClean", "presetUsCure", "presetCarfNfe", "presetFfiJoint", "fxApply", "exportCaseJson", "importCaseBtn", "exportCarfXml", "controllingPersonsList"].forEach(function (id) {
+  assert.ok(html.indexOf("<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v4.0)</title>") !== -1);
+  ["presetClean", "presetUsCure", "presetCarfNfe", "presetFfiJoint", "fxApply", "exportCaseJson", "importCaseBtn", "exportCarfXml", "controllingPersonsList", "liveEval", "batchCsvFile", "tabSingle", "tabBatch", "themeToggle"].forEach(function (id) {
     assert.ok(html.indexOf('id="' + id + '"') !== -1, "Öğe eksik: " + id);
   });
 });
@@ -776,6 +776,48 @@ test("v3.3: OECD CARF XML v2.0 taslak üretici, ön doğrulama ve XML kaçış g
   var unsignedCheck = ENGINE.validateCarfXmlRecord({ fullName: "Test", signed: false, slots: [{ ulke: "DE" }] });
   assert.strictEqual(unsignedCheck.ready, false);
   assert.ok(unsignedCheck.missingPaths.indexOf("CryptoUser.SelfCertificationSigned") !== -1);
+});
+
+test("v4.0: müşteri belge talebi & 90g cure bildirim taslağı (TR/EN + PII'siz)", function () {
+  var rec = {
+    fullName: "Gizli Ad Soyad", musteriTipi: "G", vatandaslik: "TR", dogumUlkesi: "US",
+    ikamet: "TR", posta: "TR", slots: [{ ulke: "TR", tin: "10000001136" }], ozbeyanTarihi: "2026-06-01"
+  };
+  var ev = ENGINE.evaluate(rec, { today: "2026-08-20" });
+  var trNotice = ENGINE.buildCustomerNotice(rec, ev, "tr");
+  assert.strictEqual(trNotice.lang, "tr");
+  assert.strictEqual(trNotice.cureActive, true);
+  assert.ok(trNotice.text.indexOf("2026-08-30") !== -1);
+  assert.ok(trNotice.text.indexOf("URGENT") !== -1);
+  assert.strictEqual(trNotice.text.indexOf("10000001136"), -1, "TIN taslağa sızmamalı");
+  assert.strictEqual(trNotice.text.indexOf("Gizli Ad Soyad"), -1, "Ad soyad taslağa sızmamalı");
+
+  var enNotice = ENGINE.buildCustomerNotice(rec, ev, "en");
+  assert.strictEqual(enNotice.lang, "en");
+  assert.ok(enNotice.text.indexOf("90 calendar days") !== -1);
+});
+
+test("v4.0: toplu kontrol KPI özeti ve kural Pareto sıralaması", function () {
+  var csv = [
+    "musteri_no;ad_soyad;musteri_tipi;vatandaslik;dogum_ulkesi;ikamet_adresi_ulke;posta_adresi_ulke;mukimlik_ulke_1;tin_1;bakiye;bakiye_para;hesap_acilis;ozbeyan_tarihi",
+    "P-1;Örnek 1;G;TR;US;TR;TR;TR;10000001136;600000;USD;2012-01-01;2026-06-01",
+    "P-1;Örnek 1;G;TR;US;TR;TR;TR;10000001136;500000;USD;2012-01-01;2026-05-01",
+    "P-2;Örnek 2;G;TR;TR;TR;TR;TR;10000001136;10000;USD;2022-01-01;2026-06-01"
+  ].join("\n");
+  var summary = ENGINE.screenCsv(csv, { today: "2026-08-20" });
+  var metrics = ENGINE.summarizeBatchMetrics(summary);
+  assert.strictEqual(metrics.total, 3);
+  assert.strictEqual(metrics.cureActive, 2);
+  assert.strictEqual(metrics.cureUrgent, 1);
+  assert.strictEqual(metrics.cureOverdue, 1);
+  assert.strictEqual(metrics.aggCustomerCount, 1);
+  assert.strictEqual(metrics.aggHighValueCount, 1);
+  assert.strictEqual(metrics.aggTotalUsd, 1100000);
+  assert.ok(metrics.topRules.length >= 2);
+  assert.strictEqual(metrics.topRules[0].id, "A01");
+  assert.strictEqual(metrics.topRules[0].count, 3);
+  var f02Entry = metrics.topRules.find(function (r) { return r.id === "F02"; });
+  assert.ok(f02Entry && f02Entry.count === 2);
 });
 
 if (failed) {

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-YUP4/vqlqQJSb4SBJcNXbZ0vqmtgK+gbanKeQGczwqs='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-2udoyHY0id5XcbzPtck0ICQk8S2eP2d1Jm2FE86FgXo='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v3.3)</title>
+<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v4.0)</title>
 <style>
   :root {
     color-scheme: light;
@@ -344,6 +344,31 @@
   .agg-box { margin: 10px 0 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--man); background: var(--man-soft); font-size: 13px; }
   .agg-box strong { display: block; margin-bottom: 6px; color: var(--ink); }
   .agg-box ul { margin: 0; padding-left: 18px; }
+  .risk-meter { margin: 10px 0 4px; }
+  .risk-track { height: 7px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .risk-fill { height: 100%; border-radius: 999px; transition: width .22s ease; }
+  .risk-fill.v-ok { background: var(--ok); }
+  .risk-fill.v-man { background: var(--man); }
+  .risk-fill.v-bad { background: var(--bad); }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+  .filter-pill { font-size: 11.5px; padding: 4px 10px; border-radius: 999px; background: var(--card-subtle); border: 1px solid var(--line); color: var(--muted); font-weight: 650; }
+  .filter-pill.active { background: var(--accent); color: #fff; border-color: transparent; }
+  :root[data-theme="dark"] .filter-pill.active { color: #0b1118; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .filter-pill.active { color: #0b1118; }
+  }
+  .notice-box { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card-subtle); }
+  .notice-box summary { cursor: pointer; font-weight: 680; font-size: 13px; color: var(--accent); }
+  .notice-pre { margin: 10px 0; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--input); font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; white-space: pre-wrap; color: var(--ink); max-height: 220px; overflow-y: auto; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 10px 0 14px; }
+  .kpi-card { padding: 12px 14px; border-radius: 11px; border: 1px solid var(--line); background: var(--card-subtle); }
+  .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; }
+  .kpi-val { font-size: 20px; font-weight: 760; color: var(--ink); margin-top: 4px; letter-spacing: -.02em; }
+  .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .drop-zone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; margin-bottom: 10px; border-radius: 10px; border: 1.5px dashed var(--line-strong); background: var(--card-subtle); font-size: 12.5px; color: var(--muted); transition: border-color .15s, background .15s; }
+  .drop-zone.drag-over { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
   footer.site-foot {
     max-width: 1320px; margin: 0 auto 36px; padding: 14px 24px 0;
     border-top: 1px solid var(--line);
@@ -385,7 +410,7 @@
       <p class="eyebrow">FATCA · CRS 2.0 · CARF XML v2.0 · CRS XML v3.0 · 90g Cure · FX</p>
       <span class="trust-pill">%100 Çevrimdışı · Sıfır Ağ Çıkışı</span>
     </div>
-    <h1 data-i18n="title">FATCA / CRS 2.0 &amp; CARF Kontrol (v3.3)</h1>
+    <h1 data-i18n="title">FATCA / CRS 2.0 &amp; CARF Kontrol (v4.0)</h1>
     <p class="purpose" data-i18n="lead">Öz beyan makul mü; değilse hangi belge istenir — %100 çevrimdışı ön kontrol ve CRS XML v3.0 taslağı.</p>
   </div>
   <div class="header-controls">
@@ -585,6 +610,7 @@
       <input type="file" id="importCaseFile" accept=".json" style="display:none">
       <button type="button" id="sample" data-i18n="sample">Örnek doldur</button>
       <button type="button" class="subtle-danger" id="clear" data-i18n="clear">Temizle</button>
+      <label class="c" style="margin-left:auto;padding:6px 10px"><input type="checkbox" id="liveEval" checked> Canlı Kontrol</label>
     </div>
     <p class="note" id="caseJsonStatus" style="margin-top:8px;margin-bottom:0"></p>
   </section>
@@ -600,6 +626,10 @@
   <section class="card view-hidden" id="batchView">
     <div class="card-h"><span class="step">CSV</span><h2 data-i18n="batch">Toplu kontrol</h2></div>
     <p class="note" data-i18n="batchNote">Yalnızca örnek veri yapıştırın. Gerçek müşteri dosyasını bu kutuya koymayın. Sonuç CSV'si noktalı virgül kullanır.</p>
+    <div class="drop-zone" id="batchDropZone">
+      <span>CSV dosyasını buraya sürükleyip bırakın veya seçin (%100 yerel tarayıcı belleğinde işlenir)</span>
+      <input type="file" id="batchCsvFile" accept=".csv,.txt">
+    </div>
     <textarea id="batchCsv" rows="5" spellcheck="false" autocomplete="off"></textarea>
     <div class="actions" style="margin-top:12px">
       <button type="button" class="primary" id="runBatch" data-i18n="runBatch">Toplu kontrol et</button>
@@ -631,9 +661,12 @@
 var LANG = "tr";
 var last = null;
 var lastBatch = null;
+var findingFilter = "all";
+var batchFilter = "all";
+var liveTimer = null;
 var I18N = {
   tr: {
-    title: "FATCA / CRS 2.0 & CARF Kontrol (v3.3)",
+    title: "FATCA / CRS 2.0 & CARF Kontrol (v4.0)",
     lead: "Öz beyan makul mü; değilse hangi belge istenir — %100 çevrimdışı ön kontrol ve CRS XML v3.0 taslağı.",
     banner: "Varsayılan ortak ülke listesi GİB Yayın 485 (120 ülke) yedeğidir. Bölüm 5'ten güncel GİB/OECD listenizi ve aylık IRS FFI CSV dosyanızı çevrimdışı yükleyebilirsiniz.",
     s1: "Kişi bilgileri", name: "Ad soyad", type: "Hesap türü", ind: "Gerçek kişi", ent: "Tüzel kişi",
@@ -679,7 +712,7 @@ var I18N = {
     src: "Kaynak"
   },
   en: {
-    title: "FATCA / CRS 2.0 & CARF Check (v3.3)",
+    title: "FATCA / CRS 2.0 & CARF Check (v4.0)",
     lead: "Is the self-certification reasonable, and if not, which document to request — 100% offline pre-check & CRS XML v3.0 draft.",
     banner: "Default partner list is the GİB Pub. 485 (120 countries) fallback. Load your institution's current GİB/OECD list and monthly IRS FFI CSV offline in Section 5.",
     s1: "Person", name: "Full name", type: "Account type", ind: "Individual", ent: "Entity",
@@ -906,6 +939,17 @@ function render(out) {
       }
     }
     box.appendChild(strip);
+
+    var meter = document.createElement("div");
+    meter.className = "risk-meter";
+    var track = document.createElement("div");
+    track.className = "risk-track";
+    var fill = document.createElement("div");
+    fill.className = "risk-fill " + cls;
+    fill.style.width = Math.max(4, Math.min(100, Number(out.score) || 0)) + "%";
+    track.appendChild(fill);
+    meter.appendChild(track);
+    box.appendChild(meter);
   }
   if (window.ENGINE && ENGINE.getReferenceStatus) {
     var rSt = ENGINE.getReferenceStatus();
@@ -928,9 +972,33 @@ function render(out) {
     empty.textContent = t("noneFind");
     box.appendChild(empty);
   } else {
+    var fRow = document.createElement("div");
+    fRow.className = "filter-row";
+    var cntHigh = findings.filter(function (x) { return x.cls === "hata"; }).length;
+    var cntMan = findings.filter(function (x) { return x.cls === "manuel"; }).length;
+    var cntWarn = findings.filter(function (x) { return x.cls === "uyari"; }).length;
+    [
+      { k: "all", lbl: (LANG === "en" ? "All" : "Tümü") + " (" + findings.length + ")" },
+      { k: "hata", lbl: (LANG === "en" ? "High" : "Yüksek") + " (" + cntHigh + ")" },
+      { k: "manuel", lbl: (LANG === "en" ? "Medium" : "Orta") + " (" + cntMan + ")" },
+      { k: "uyari", lbl: (LANG === "en" ? "Low" : "Düşük") + " (" + cntWarn + ")" }
+    ].forEach(function (opt) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "filter-pill" + (findingFilter === opt.k ? " active" : "");
+      b.textContent = opt.lbl;
+      b.addEventListener("click", function () {
+        findingFilter = opt.k;
+        render(out);
+      });
+      fRow.appendChild(b);
+    });
+    box.appendChild(fRow);
+
+    var filtered = findingFilter === "all" ? findings : findings.filter(function (f) { return f.cls === findingFilter; });
     var ul = document.createElement("ul");
     ul.className = "hits";
-    findings.forEach(function (f) {
+    filtered.forEach(function (f) {
       var li = document.createElement("li");
       li.className = f.cls === "hata" ? "err" : f.cls === "manuel" ? "man" : "warn";
       var id = document.createElement("span");
@@ -974,6 +1042,35 @@ function render(out) {
     });
     box.appendChild(uld);
   }
+  if (!out.blank && window.ENGINE && ENGINE.buildCustomerNotice && ENGINE.formToRecord) {
+    var notice = ENGINE.buildCustomerNotice(ENGINE.formToRecord(readForm()), out, LANG);
+    var det = document.createElement("details");
+    det.className = "notice-box";
+    var sum = document.createElement("summary");
+    sum.textContent = LANG === "en"
+      ? "Customer Document Request & 90d Cure Draft (PII-free)"
+      : "Müşteri Belge Talebi & 90g Cure Bildirim Taslağı (PII'siz)";
+    det.appendChild(sum);
+    var pre = document.createElement("pre");
+    pre.className = "notice-pre";
+    pre.textContent = notice.text;
+    det.appendChild(pre);
+    var cpBtn = document.createElement("button");
+    cpBtn.type = "button";
+    cpBtn.textContent = LANG === "en" ? "Copy Notice Draft" : "Bildirim Taslağını Kopyala";
+    cpBtn.addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(notice.text).then(function () {
+          cpBtn.textContent = LANG === "en" ? "Copied" : "Kopyalandı";
+          setTimeout(function () {
+            cpBtn.textContent = LANG === "en" ? "Copy Notice Draft" : "Bildirim Taslağını Kopyala";
+          }, 1600);
+        }).catch(function () {});
+      }
+    });
+    det.appendChild(cpBtn);
+    box.appendChild(det);
+  }
   var lim = document.createElement("p");
   lim.className = "note";
   lim.style.marginTop = "14px";
@@ -991,11 +1088,12 @@ function run() {
 
 function clearForm() {
   document.querySelectorAll("input, select, textarea").forEach(function (el) {
-    if (el.id === "batchCsv" || el.type === "file") return;
+    if (el.id === "batchCsv" || el.id === "liveEval" || el.type === "file") return;
     if (el.type === "checkbox") el.checked = false;
     else if (el.tagName === "SELECT") el.selectedIndex = 0;
     else el.value = "";
   });
+  findingFilter = "all";
   clearFieldErrors();
   last = null;
   var resBox = $("results");
@@ -1041,11 +1139,36 @@ function renderBatch(summary) {
     box.appendChild(e);
     return;
   }
-  var note = document.createElement("p");
-  note.className = "note";
   var c = summary.counts || {};
-  note.textContent = summary.total + " · Makul " + (c.ok || 0) + " · Manuel " + (c.man || 0) + " · Makul değil " + (c.bad || 0);
-  box.appendChild(note);
+  if (window.ENGINE && ENGINE.summarizeBatchMetrics) {
+    var m = ENGINE.summarizeBatchMetrics(summary);
+    var kpiGrid = document.createElement("div");
+    kpiGrid.className = "kpi-grid";
+    var cards = [
+      { lbl: "Toplam Kayıt", val: String(m.total), sub: "Makul " + (c.ok || 0) + " · Manuel " + ((c.man || 0) + (c.entity || 0)) + " · Makul değil " + (c.bad || 0) },
+      { lbl: "Uyum Dağılımı", val: m.okPct + "% Makul", sub: "Manuel " + m.manPct + "% · Makul değil " + m.badPct + "%" },
+      { lbl: "90g Cure Takibi", val: m.cureActive + " Aktif", sub: "Acil (≤15g): " + m.cureUrgent + " · Süre Aşımı: " + m.cureOverdue },
+      { lbl: "En Sık Kurallar (Pareto)", val: m.topRules.length ? m.topRules[0].id + " (" + m.topRules[0].count + ")" : "-", sub: m.topRules.slice(1, 4).map(function (r) { return r.id + ":" + r.count; }).join(" · ") || "Tetiklenen kural yok" }
+    ];
+    cards.forEach(function (item) {
+      var kc = document.createElement("div");
+      kc.className = "kpi-card";
+      var kl = document.createElement("div");
+      kl.className = "kpi-label";
+      kl.textContent = item.lbl;
+      var kv = document.createElement("div");
+      kv.className = "kpi-val";
+      kv.textContent = item.val;
+      var ks = document.createElement("div");
+      ks.className = "kpi-sub";
+      ks.textContent = item.sub;
+      kc.appendChild(kl);
+      kc.appendChild(kv);
+      kc.appendChild(ks);
+      kpiGrid.appendChild(kc);
+    });
+    box.appendChild(kpiGrid);
+  }
   if (summary.aggregations && summary.aggregations.length) {
     var aggBox = document.createElement("div");
     aggBox.className = "agg-box";
@@ -1064,6 +1187,30 @@ function renderBatch(summary) {
     aggBox.appendChild(aggUl);
     box.appendChild(aggBox);
   }
+  var bFilterRow = document.createElement("div");
+  bFilterRow.className = "filter-row";
+  [
+    { k: "all", lbl: "Tümü (" + summary.total + ")" },
+    { k: "bad", lbl: "Makul değil (" + (c.bad || 0) + ")" },
+    { k: "man", lbl: "Manuel (" + ((c.man || 0) + (c.entity || 0)) + ")" },
+    { k: "ok", lbl: "Makul (" + (c.ok || 0) + ")" }
+  ].forEach(function (opt) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "filter-pill" + (batchFilter === opt.k ? " active" : "");
+    b.textContent = opt.lbl;
+    b.addEventListener("click", function () {
+      batchFilter = opt.k;
+      renderBatch(summary);
+    });
+    bFilterRow.appendChild(b);
+  });
+  box.appendChild(bFilterRow);
+
+  var filteredRows = batchFilter === "all" ? summary.results : summary.results.filter(function (r) {
+    var code = r.scope === "entity" ? "man" : (r.verdict && r.verdict.code);
+    return code === batchFilter;
+  });
   var wrap = document.createElement("div");
   wrap.className = "table-wrap";
   var table = document.createElement("table");
@@ -1077,7 +1224,7 @@ function renderBatch(summary) {
   thead.appendChild(hr);
   table.appendChild(thead);
   var tb = document.createElement("tbody");
-  summary.results.forEach(function (r) {
+  filteredRows.forEach(function (r) {
     var tr = document.createElement("tr");
     var tdNo = document.createElement("td");
     tdNo.textContent = r.rowIndex;
@@ -1489,6 +1636,54 @@ if ($("importCaseBtn") && $("importCaseFile")) {
     };
     reader.readAsText(file, "utf-8");
     e.target.value = "";
+  });
+}
+
+function scheduleLiveEval(e) {
+  if (!$("liveEval") || !$("liveEval").checked) return;
+  var el = e && e.target;
+  if (!el || el.type === "file" || el.id === "liveEval" || el.id === "fxEurUsd" || el.id === "fxTryUsd" || el.id === "fxGbpUsd") return;
+  if (liveTimer) clearTimeout(liveTimer);
+  liveTimer = setTimeout(function () {
+    if (!window.ENGINE) return;
+    var out = ENGINE.checkForm(readForm(), {});
+    if (!out.blank) render(out);
+  }, 220);
+}
+if ($("singleView")) {
+  $("singleView").addEventListener("input", scheduleLiveEval);
+  $("singleView").addEventListener("change", scheduleLiveEval);
+}
+
+function loadBatchCsvFile(file) {
+  if (!file || typeof FileReader === "undefined") return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    if ($("batchCsv")) $("batchCsv").value = String(reader.result || "");
+    batchFilter = "all";
+    if (window.ENGINE) renderBatch(ENGINE.screenCsv($("batchCsv").value, {}));
+  };
+  reader.readAsText(file, "utf-8");
+}
+if ($("batchCsvFile")) {
+  $("batchCsvFile").addEventListener("change", function (e) {
+    var f = e.target && e.target.files && e.target.files[0];
+    if (f) loadBatchCsvFile(f);
+  });
+}
+if ($("batchDropZone")) {
+  $("batchDropZone").addEventListener("dragover", function (e) {
+    e.preventDefault();
+    $("batchDropZone").classList.add("drag-over");
+  });
+  $("batchDropZone").addEventListener("dragleave", function () {
+    $("batchDropZone").classList.remove("drag-over");
+  });
+  $("batchDropZone").addEventListener("drop", function (e) {
+    e.preventDefault();
+    $("batchDropZone").classList.remove("drag-over");
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) loadBatchCsvFile(f);
   });
 }
 

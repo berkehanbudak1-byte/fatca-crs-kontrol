@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-2udoyHY0id5XcbzPtck0ICQk8S2eP2d1Jm2FE86FgXo='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6LVlPZ8sKAmleIZpAR3APPkR7ldnxiBmysg+WS16CGY='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v4.0)</title>
+<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v5.0)</title>
 <style>
   :root {
     color-scheme: light;
@@ -402,7 +402,7 @@
   }
   @media print {
     body { background: #fff !important; color: #0f172a !important; }
-    .site, .mode-bar, .banner, .workbench-forms, #batchView, .site-foot { display: none !important; }
+    .site, .mode-bar, .banner, .workbench-forms, #batchView, #catalogView, #ledgerCard, .site-foot { display: none !important; }
     main, .workbench, .workbench-rail { display: block !important; max-width: 100%; padding: 0; position: static; max-height: none; overflow: visible; }
     #results { border: 1px solid #cbd5e1; box-shadow: none; }
     .verdict { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -414,10 +414,10 @@
 <header class="site">
   <div>
     <div class="header-meta">
-      <p class="eyebrow">FATCA · CRS 2.0 · CARF XML v2.0 · CRS XML v3.0 · 90g Cure · FX</p>
+      <p class="eyebrow">FATCA XML v2.0 · CRS XML v3.0 · CARF XML v2.0 · 90g Cure · Denetim Defteri</p>
       <span class="trust-pill">%100 Çevrimdışı · Sıfır Ağ Çıkışı</span>
     </div>
-    <h1 data-i18n="title">FATCA / CRS 2.0 &amp; CARF Kontrol (v4.0)</h1>
+    <h1 data-i18n="title">FATCA / CRS 2.0 &amp; CARF Kontrol (v5.0)</h1>
     <p class="purpose" data-i18n="lead">Öz beyan makul mü; değilse hangi belge istenir — %100 çevrimdışı ön kontrol ve CRS XML v3.0 taslağı.</p>
   </div>
   <div class="header-controls">
@@ -429,6 +429,7 @@
   <div class="mode-tabs" role="tablist">
     <button type="button" class="mode-tab active" id="tabSingle" role="tab" aria-selected="true">Tekil Ön Kontrol</button>
     <button type="button" class="mode-tab" id="tabBatch" role="tab" aria-selected="false">Toplu CSV &amp; XML Stüdyosu</button>
+    <button type="button" class="mode-tab" id="tabCatalog" role="tab" aria-selected="false">Kural Kataloğu</button>
   </div>
   <div class="preset-bar">
     <span class="note">Hızlı Kalibrasyon:</span>
@@ -612,6 +613,7 @@
     <div class="actions">
       <button type="button" class="primary" id="run" data-i18n="run">Kontrol et</button>
       <button type="button" id="printReport">PDF Denetim Tutanağı</button>
+      <button type="button" id="addLedgerBtn">Deftere Kaydet (RAM: 0)</button>
       <button type="button" id="exportCaseJson">Vaka JSON İndir (SHA-256)</button>
       <button type="button" id="importCaseBtn">Vaka JSON Yükle (İkinci Göz)</button>
       <input type="file" id="importCaseFile" accept=".json" style="display:none">
@@ -626,6 +628,15 @@
   <aside class="workbench-rail">
   <section class="card" id="results">
     <div class="empty-box" data-i18n="empty">Henüz sonuç yok. Kontrol et düğmesine basın.</div>
+  </section>
+  <section class="card" id="ledgerCard">
+    <div class="card-h"><span class="step">LOG</span><h2>Oturum Denetim Defteri (Yalnız RAM)</h2></div>
+    <p class="note">Kayıtlar diske veya sunucuya yazılmaz; sekme kapanınca silinir. TIN saklanmaz.</p>
+    <div class="actions" style="margin-bottom:10px">
+      <button type="button" id="exportLedgerCsv">Defteri CSV İndir</button>
+      <button type="button" class="subtle-danger" id="clearLedgerBtn">Defteri Temizle</button>
+    </div>
+    <div id="ledgerOut"><p class="note">Henüz kayıt eklenmedi.</p></div>
   </section>
   </aside>
   </div>
@@ -644,6 +655,7 @@
       <button type="button" id="saveBatch" data-i18n="saveBatch">Sonuç CSV indir</button>
       <button type="button" id="exportCrsXml">CRS XML v3.0 Ön Doğrula &amp; İndir</button>
       <button type="button" id="exportCarfXml">CARF XML v2.0 Ön Doğrula &amp; İndir</button>
+      <button type="button" id="exportFatcaXml">FATCA XML v2.0 Ön Doğrula &amp; İndir</button>
     </div>
     <div class="grid" style="margin-top:10px">
       <label class="f">Raporlayan Kurum Adı (XML ReportingFI)
@@ -653,6 +665,17 @@
     </div>
     <p class="note" id="xmlStatusOut" style="margin-top:8px">OECD CRS XML Schema v3.0 taslağı (tek form veya toplu CSV) için hazır.</p>
     <div id="batchOut" style="margin-top:14px"></div>
+  </section>
+
+  <section class="card view-hidden" id="catalogView">
+    <div class="card-h"><span class="step">KAT</span><h2>İnteraktif Kural Kataloğu &amp; Mevzuat Dayanakları</h2></div>
+    <p class="note">Motordaki tüm FATCA, CRS 1.0/2.0, CARF, Eşik ve Değişen Koşul kuralları, beklenen belgeler ve mevzuat kaynakları.</p>
+    <div class="grid two" style="margin-bottom:12px">
+      <label class="f">Kural Ara (ID, başlık, belge veya mevzuat)
+        <input type="text" id="catalogSearch" autocomplete="off" placeholder="Örn: F13, CARF, GIIN, T01, W-8BEN"></label>
+      <div class="f"><span>Kural Grubu</span><div class="filter-row" id="catalogFilters" style="margin:4px 0 0"></div></div>
+    </div>
+    <div id="catalogOut"></div>
   </section>
 </main>
 <footer class="site-foot">
@@ -670,10 +693,12 @@ var last = null;
 var lastBatch = null;
 var findingFilter = "all";
 var batchFilter = "all";
+var catalogGroup = "all";
+var auditLedger = [];
 var liveTimer = null;
 var I18N = {
   tr: {
-    title: "FATCA / CRS 2.0 & CARF Kontrol (v4.0)",
+    title: "FATCA / CRS 2.0 & CARF Kontrol (v5.0)",
     lead: "Öz beyan makul mü; değilse hangi belge istenir — %100 çevrimdışı ön kontrol ve CRS XML v3.0 taslağı.",
     banner: "Varsayılan ortak ülke listesi GİB Yayın 485 (120 ülke) yedeğidir. Bölüm 5'ten güncel GİB/OECD listenizi ve aylık IRS FFI CSV dosyanızı çevrimdışı yükleyebilirsiniz.",
     s1: "Kişi bilgileri", name: "Ad soyad", type: "Hesap türü", ind: "Gerçek kişi", ent: "Tüzel kişi",
@@ -719,7 +744,7 @@ var I18N = {
     src: "Kaynak"
   },
   en: {
-    title: "FATCA / CRS 2.0 & CARF Check (v4.0)",
+    title: "FATCA / CRS 2.0 & CARF Check (v5.0)",
     lead: "Is the self-certification reasonable, and if not, which document to request — 100% offline pre-check & CRS XML v3.0 draft.",
     banner: "Default partner list is the GİB Pub. 485 (120 countries) fallback. Load your institution's current GİB/OECD list and monthly IRS FFI CSV offline in Section 5.",
     s1: "Person", name: "Full name", type: "Account type", ind: "Individual", ent: "Entity",
@@ -943,6 +968,16 @@ function render(out) {
           ? (LANG === "en" ? "CARF XML v2.0: Schema Ready" : "CARF XML v2.0: Şemaya Hazır")
           : (LANG === "en" ? ("CARF XML v2.0: Missing " + carfChk.missingPaths.length + " node(s)") : ("CARF XML v2.0: " + carfChk.missingPaths.length + " eksik düğüm"));
         strip.appendChild(cCarf);
+      }
+      var hasFatca = (out.findings || []).some(function (f) { return f.id && f.id.charAt(0) === "F"; });
+      if (hasFatca && ENGINE.validateFatcaXmlRecord) {
+        var fChk = ENGINE.validateFatcaXmlRecord(formRec, { accountNumber: formRec.musteriNo || "FORM-0001" });
+        var cFatca = document.createElement("span");
+        cFatca.className = "calib-chip " + (fChk.ready ? "chip-ok" : "chip-man");
+        cFatca.textContent = fChk.ready
+          ? (LANG === "en" ? "FATCA XML v2.0: Schema Ready" : "FATCA XML v2.0: Şemaya Hazır")
+          : (LANG === "en" ? ("FATCA XML v2.0: Missing " + fChk.missingPaths.length + " node(s)") : ("FATCA XML v2.0: " + fChk.missingPaths.length + " eksik düğüm"));
+        strip.appendChild(cFatca);
       }
     }
     box.appendChild(strip);
@@ -1277,20 +1312,27 @@ function downloadCsv(content, filename) {
 }
 
 function setActiveMode(mode) {
+  var isSingle = mode === "single";
   var isBatch = mode === "batch";
-  if ($("singleView")) $("singleView").classList.toggle("view-hidden", isBatch);
+  var isCatalog = mode === "catalog";
+  if ($("singleView")) $("singleView").classList.toggle("view-hidden", !isSingle);
   if ($("batchView")) $("batchView").classList.toggle("view-hidden", !isBatch);
-  if ($("tabSingle")) {
-    $("tabSingle").classList.toggle("active", !isBatch);
-    $("tabSingle").setAttribute("aria-selected", String(!isBatch));
-  }
-  if ($("tabBatch")) {
-    $("tabBatch").classList.toggle("active", isBatch);
-    $("tabBatch").setAttribute("aria-selected", String(isBatch));
-  }
+  if ($("catalogView")) $("catalogView").classList.toggle("view-hidden", !isCatalog);
+  [
+    ["tabSingle", isSingle],
+    ["tabBatch", isBatch],
+    ["tabCatalog", isCatalog]
+  ].forEach(function (pair) {
+    var el = $(pair[0]);
+    if (!el) return;
+    el.classList.toggle("active", pair[1]);
+    el.setAttribute("aria-selected", String(pair[1]));
+  });
+  if (isCatalog) renderCatalog();
 }
 if ($("tabSingle")) $("tabSingle").addEventListener("click", function () { setActiveMode("single"); });
 if ($("tabBatch")) $("tabBatch").addEventListener("click", function () { setActiveMode("batch"); });
+if ($("tabCatalog")) $("tabCatalog").addEventListener("click", function () { setActiveMode("catalog"); });
 if ($("themeToggle")) {
   $("themeToggle").addEventListener("click", function () {
     var root = document.documentElement;
@@ -1691,6 +1733,198 @@ if ($("batchDropZone")) {
     $("batchDropZone").classList.remove("drag-over");
     var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
     if (f) loadBatchCsvFile(f);
+  });
+}
+
+function renderLedger() {
+  var out = $("ledgerOut");
+  var btn = $("addLedgerBtn");
+  if (btn) btn.textContent = "Deftere Kaydet (RAM: " + auditLedger.length + ")";
+  if (!out) return;
+  out.textContent = "";
+  if (!auditLedger.length) {
+    var p = document.createElement("p");
+    p.className = "note";
+    p.textContent = "Henüz kayıt eklenmedi.";
+    out.appendChild(p);
+    return;
+  }
+  var wrap = document.createElement("div");
+  wrap.className = "table-wrap";
+  var tbl = document.createElement("table");
+  var thead = document.createElement("thead");
+  var hr = document.createElement("tr");
+  ["#", "Vaka Ref", "Karar", "Skor", "Kurallar"].forEach(function (h) {
+    var th = document.createElement("th");
+    th.textContent = h;
+    hr.appendChild(th);
+  });
+  thead.appendChild(hr);
+  tbl.appendChild(thead);
+  var tb = document.createElement("tbody");
+  auditLedger.forEach(function (e, i) {
+    var tr = document.createElement("tr");
+    [String(i + 1), e.caseRef, e.verdict, String(e.score), e.ruleIds.join(", ") || "-"].forEach(function (val) {
+      var td = document.createElement("td");
+      td.textContent = val;
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  tbl.appendChild(tb);
+  wrap.appendChild(tbl);
+  out.appendChild(wrap);
+}
+
+if ($("addLedgerBtn")) {
+  $("addLedgerBtn").addEventListener("click", function () {
+    if (!window.ENGINE) return;
+    var ev = last && !last.blank ? last : ENGINE.checkForm(readForm(), {});
+    if (ev.blank) return;
+    var rawName = ($("fullName") && $("fullName").value || "").trim();
+    var refCode = "VAKA-" + String(auditLedger.length + 1).padStart(3, "0") + (rawName ? (" (" + rawName.slice(0, 2).toUpperCase() + "***)") : "");
+    var ct = ev.cureTracker;
+    auditLedger.push({
+      timestamp: new Date().toISOString().slice(0, 19) + "Z",
+      caseRef: refCode,
+      verdict: ev.verdict ? ev.verdict.label : "-",
+      highest: ev.highest || "-",
+      score: ev.score || 0,
+      ruleIds: (ev.findings || []).map(function (f) { return f.id; }),
+      cureStatus: (ct && ct.active) ? (ct.state + " (" + ct.daysRemaining + "g)") : "-"
+    });
+    renderLedger();
+  });
+}
+if ($("exportLedgerCsv")) {
+  $("exportLedgerCsv").addEventListener("click", function () {
+    if (!auditLedger.length || !window.ENGINE || !ENGINE.exportAuditLedgerCsv) return;
+    downloadCsv(ENGINE.exportAuditLedgerCsv(auditLedger), "denetim-defteri-" + todayStr() + ".csv");
+  });
+}
+if ($("clearLedgerBtn")) {
+  $("clearLedgerBtn").addEventListener("click", function () {
+    auditLedger = [];
+    renderLedger();
+  });
+}
+
+function renderCatalog() {
+  var box = $("catalogOut");
+  var fBox = $("catalogFilters");
+  if (!box || !window.ENGINE || !ENGINE.RULES) return;
+  var rules = ENGINE.RULES;
+  var ids = Object.keys(rules).sort();
+  var groups = ["all"];
+  ids.forEach(function (id) {
+    var g = rules[id].group || "Diğer";
+    if (groups.indexOf(g) === -1) groups.push(g);
+  });
+  if (fBox) {
+    fBox.textContent = "";
+    groups.forEach(function (g) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "filter-pill" + (catalogGroup === g ? " active" : "");
+      b.textContent = g === "all" ? ("Tümü (" + ids.length + ")") : g;
+      b.addEventListener("click", function () {
+        catalogGroup = g;
+        renderCatalog();
+      });
+      fBox.appendChild(b);
+    });
+  }
+  var q = ($("catalogSearch") && $("catalogSearch").value || "").trim().toLowerCase();
+  var matched = ids.filter(function (id) {
+    var r = rules[id];
+    if (catalogGroup !== "all" && r.group !== catalogGroup) return false;
+    if (!q) return true;
+    var hay = [id, r.group, r.title, r.doc, r.source].join(" ").toLowerCase();
+    return hay.indexOf(q) !== -1;
+  });
+  box.textContent = "";
+  var countNote = document.createElement("p");
+  countNote.className = "note";
+  countNote.textContent = matched.length + " / " + ids.length + " kural gösteriliyor.";
+  box.appendChild(countNote);
+  var wrap = document.createElement("div");
+  wrap.className = "table-wrap";
+  var tbl = document.createElement("table");
+  var thead = document.createElement("thead");
+  var hr = document.createElement("tr");
+  ["Kural", "Grup", "Başlık", "İstenecek Belge", "Mevzuat Dayanağı"].forEach(function (h) {
+    var th = document.createElement("th");
+    th.textContent = h;
+    hr.appendChild(th);
+  });
+  thead.appendChild(hr);
+  tbl.appendChild(thead);
+  var tb = document.createElement("tbody");
+  matched.forEach(function (id) {
+    var r = rules[id];
+    var tr = document.createElement("tr");
+    var tdId = document.createElement("td");
+    var sp = document.createElement("span");
+    sp.className = "rule";
+    sp.textContent = id;
+    tdId.appendChild(sp);
+    tr.appendChild(tdId);
+    [r.group || "-", r.title || "-", r.doc || "-", r.source || "-"].forEach(function (val) {
+      var td = document.createElement("td");
+      td.textContent = val;
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  tbl.appendChild(tb);
+  wrap.appendChild(tbl);
+  box.appendChild(wrap);
+}
+if ($("catalogSearch")) $("catalogSearch").addEventListener("input", renderCatalog);
+
+if ($("exportFatcaXml")) {
+  $("exportFatcaXml").addEventListener("click", function () {
+    if (!window.ENGINE || !ENGINE.buildFatcaXmlV2) return;
+    var records = [];
+    var csvText = ($("batchCsv") && $("batchCsv").value || "").trim();
+    if (csvText) {
+      var parsed = ENGINE.parseCsv(csvText);
+      if (parsed.length > 1) {
+        var hdr = parsed[0];
+        for (var i = 1; i < parsed.length; i++) {
+          var rowObj = {};
+          for (var j = 0; j < hdr.length; j++) rowObj[hdr[j]] = parsed[i][j] || "";
+          records.push(ENGINE.rowToRecord(rowObj));
+        }
+      }
+    }
+    if (!records.length) {
+      var formRec = ENGINE.formToRecord(readForm());
+      if (!formRec.musteriNo) formRec.musteriNo = "FATCA-0001";
+      records.push(formRec);
+    }
+    var fiName = ($("xmlFiName") && $("xmlFiName").value || "").trim() || "Raporlayan Finansal Kurum A.S.";
+    var fiGiin = ($("xmlFiIn") && $("xmlFiIn").value || "").trim() || "000000.00000.LE.792";
+    var res = ENGINE.buildFatcaXmlV2(records, { fiName: fiName, fiGiin: fiGiin });
+    var stNode = $("xmlStatusOut");
+    if (stNode) {
+      var issueTxt = res.issues.length
+        ? (" · Eksik düğümler: " + res.issues.slice(0, 3).map(function (x) { return x.name + " [" + x.missingPaths.join(", ") + "]"; }).join(" | "))
+        : " · Tüm zorunlu FATCA XML v2.0 düğümleri tam.";
+      stNode.textContent = "FATCA XML v2.0 oluşturuldu: " + res.readyCount + "/" + res.reportCount + " kayıt şemaya hazır" + issueTxt;
+    }
+    var blob = new Blob([res.xml], { type: "application/xml;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    try {
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "fatca-v2-taslak-" + todayStr() + ".xml";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } finally {
+      URL.revokeObjectURL(url);
+    }
   });
 }
 

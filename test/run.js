@@ -671,8 +671,8 @@ test("v3.1: IGA Ek I VI.C hesap toplulaştırma ve CSV cure_durum sütunu", func
 
 test("v3.1: HTML sürüm başlığı ve kalibrasyon preset düğmeleri mevcut", function () {
   var html = fs.readFileSync(path.join(__dirname, "..", "FATCA-CRS-Kontrol.html"), "utf8");
-  assert.ok(html.indexOf("<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v4.0)</title>") !== -1);
-  ["presetClean", "presetUsCure", "presetCarfNfe", "presetFfiJoint", "fxApply", "exportCaseJson", "importCaseBtn", "exportCarfXml", "controllingPersonsList", "liveEval", "batchCsvFile", "tabSingle", "tabBatch", "themeToggle"].forEach(function (id) {
+  assert.ok(html.indexOf("<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v5.0)</title>") !== -1);
+  ["presetClean", "presetUsCure", "presetCarfNfe", "presetFfiJoint", "fxApply", "exportCaseJson", "importCaseBtn", "exportCarfXml", "exportFatcaXml", "controllingPersonsList", "liveEval", "batchCsvFile", "tabSingle", "tabBatch", "tabCatalog", "catalogSearch", "addLedgerBtn", "exportLedgerCsv", "themeToggle"].forEach(function (id) {
     assert.ok(html.indexOf('id="' + id + '"') !== -1, "Öğe eksik: " + id);
   });
 });
@@ -818,6 +818,40 @@ test("v4.0: toplu kontrol KPI özeti ve kural Pareto sıralaması", function () 
   assert.strictEqual(metrics.topRules[0].count, 3);
   var f02Entry = metrics.topRules.find(function (r) { return r.id === "F02"; });
   assert.ok(f02Entry && f02Entry.count === 2);
+});
+
+test("v5.0: IRS FATCA XML v2.0 taslak üretici, SubstantialOwner ve XML kaçış güvenliği", function () {
+  var out = ENGINE.buildFatcaXmlV2([{
+    musteriNo: "US-1001", fullName: "Smith & <Co> Ltd.", musteriTipi: "T",
+    entityClassification: "passive_nfe",
+    controllingPersonsList: "Jane Doe | CRS801 | US | 123-45-6789 | 1980-05-05",
+    slots: [{ ulke: "US", tin: "12-3456789" }], bakiye: "850000", bakiyePara: "USD"
+  }], { fiName: "Sentetik Banka A.Ş.", fiGiin: "ABCDEF.12345.LE.792" });
+  assert.strictEqual(out.reportCount, 1);
+  assert.strictEqual(out.readyCount, 1);
+  assert.ok(out.xml.indexOf('<ftc:FATCA_OECD version="2.0"') !== -1);
+  assert.ok(out.xml.indexOf("Smith &amp; &lt;Co&gt; Ltd.") !== -1);
+  assert.ok(out.xml.indexOf("<ftc:SubstantialOwner>") !== -1);
+  assert.ok(out.xml.indexOf("ABCDEF.12345.LE.792") !== -1);
+
+  var badGiin = ENGINE.validateFatcaXmlRecord({ musteriNo: "X", fullName: "Test" }, { fiGiin: "INVALID-GIIN" });
+  assert.strictEqual(badGiin.ready, false);
+  assert.ok(badGiin.missingPaths.indexOf("ReportingFI.TIN(GIIN)") !== -1);
+});
+
+test("v5.0: RAM denetim defteri CSV çıktısı (BOM + formül enjeksiyon koruması)", function () {
+  var csv = ENGINE.exportAuditLedgerCsv([{
+    timestamp: "2026-12-04T08:00:00Z",
+    caseRef: "=HYPERLINK(\"http://evil\")",
+    verdict: "Makul değil",
+    highest: "Yüksek",
+    score: 40,
+    ruleIds: ["F02", "F05"],
+    cureStatus: "URGENT (10g)"
+  }]);
+  assert.strictEqual(csv.charCodeAt(0), 0xFEFF);
+  assert.ok(csv.indexOf("'=HYPERLINK") !== -1, "Formül enjeksiyonu etkisizleştirilmeli");
+  assert.ok(csv.indexOf("F02, F05") !== -1);
 });
 
 if (failed) {

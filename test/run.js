@@ -616,6 +616,67 @@ test("güvenlik: toplu-kontrol CLI yol doğrulaması", function () {
   assert.strictEqual(ok.inputPath, path.resolve(sampleIn));
 });
 
+test("v3.1: 90 günlük FATCA Cure ve Değişen Koşul zamanlayıcısı", function () {
+  var clean = ENGINE.evaluate({
+    musteriTipi: "G", vatandaslik: "TR", dogumUlkesi: "TR", ikamet: "TR", posta: "TR",
+    slots: [{ ulke: "TR", tin: "10000001136" }], ozbeyanTarihi: "2026-06-01"
+  }, { today: "2026-07-01" });
+  assert.strictEqual(clean.cureTracker.active, false);
+  assert.strictEqual(clean.cureTracker.state, "NONE");
+
+  var tracking = ENGINE.evaluate({
+    musteriTipi: "G", vatandaslik: "TR", dogumUlkesi: "US", ikamet: "TR", posta: "TR",
+    slots: [{ ulke: "TR", tin: "10000001136" }], ozbeyanTarihi: "2026-06-01"
+  }, { today: "2026-07-01" });
+  assert.strictEqual(tracking.cureTracker.active, true);
+  assert.strictEqual(tracking.cureTracker.state, "TRACKING");
+  assert.strictEqual(tracking.cureTracker.daysElapsed, 30);
+  assert.strictEqual(tracking.cureTracker.daysRemaining, 60);
+  assert.strictEqual(tracking.cureTracker.deadlineDate, "2026-08-30");
+  assert.ok(tracking.cureTracker.triggerIds.indexOf("F02") !== -1);
+
+  var urgent = ENGINE.evaluate({
+    musteriTipi: "G", vatandaslik: "TR", dogumUlkesi: "US", ikamet: "TR", posta: "TR",
+    slots: [{ ulke: "TR", tin: "10000001136" }], ozbeyanTarihi: "2026-06-01"
+  }, { today: "2026-08-20" });
+  assert.strictEqual(urgent.cureTracker.state, "URGENT");
+  assert.strictEqual(urgent.cureTracker.daysRemaining, 10);
+
+  var overdue = ENGINE.evaluate({
+    musteriTipi: "G", vatandaslik: "TR", dogumUlkesi: "US", ikamet: "TR", posta: "TR",
+    slots: [{ ulke: "TR", tin: "10000001136" }], ozbeyanTarihi: "2026-06-01"
+  }, { today: "2026-09-04" });
+  assert.strictEqual(overdue.cureTracker.state, "OVERDUE");
+  assert.strictEqual(overdue.cureTracker.daysRemaining, -5);
+});
+
+test("v3.1: IGA Ek I VI.C hesap toplulaştırma ve CSV cure_durum sütunu", function () {
+  var csv = [
+    "musteri_no;ad_soyad;musteri_tipi;vatandaslik;dogum_ulkesi;ikamet_adresi_ulke;posta_adresi_ulke;mukimlik_ulke_1;tin_1;bakiye;bakiye_para;hesap_acilis;ozbeyan_tarihi",
+    "M-9001;Sentetik Ortak;G;TR;US;TR;TR;TR;10000001136;600000;USD;2012-01-01;2026-06-01",
+    "M-9001;Sentetik Ortak;G;TR;TR;TR;TR;TR;10000001136;650000;USD;2013-01-01;2026-06-01",
+    "M-9002;Tek Hesap;G;TR;TR;TR;TR;TR;10000001136;30000;USD;2022-01-01;2026-06-01"
+  ].join("\n");
+  var summary = ENGINE.screenCsv(csv, { today: "2026-08-20" });
+  assert.strictEqual(summary.total, 3);
+  assert.strictEqual(summary.aggregations.length, 1);
+  assert.strictEqual(summary.aggregations[0].musteriNo, "M-9001");
+  assert.strictEqual(summary.aggregations[0].accountCount, 2);
+  assert.strictEqual(summary.aggregations[0].totalUsd, 1250000);
+  assert.strictEqual(summary.aggregations[0].thresholdFlag, "HIGH_VALUE_1M");
+  var exported = ENGINE.exportBatchCsv(summary);
+  assert.ok(exported.indexOf(";cure_durum") !== -1, "cure_durum başlığı eksik");
+  assert.ok(exported.indexOf("URGENT (10g / 2026-08-30)") !== -1, "cure_durum değeri eksik");
+});
+
+test("v3.1: HTML sürüm başlığı ve kalibrasyon preset düğmeleri mevcut", function () {
+  var html = fs.readFileSync(path.join(__dirname, "..", "FATCA-CRS-Kontrol.html"), "utf8");
+  assert.ok(html.indexOf("<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v3.1)</title>") !== -1);
+  ["presetClean", "presetUsCure", "presetCarfNfe", "presetFfiJoint"].forEach(function (id) {
+    assert.ok(html.indexOf('id="' + id + '"') !== -1, "Preset düğmesi eksik: " + id);
+  });
+});
+
 if (failed) {
   console.error(failed + " test başarısız");
   process.exit(1);

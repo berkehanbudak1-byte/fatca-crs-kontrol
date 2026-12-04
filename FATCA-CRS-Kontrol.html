@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-riX13I85ABR65Nd0gcNaj+JOM/ltPPIs7PZw/pnlUzY='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8nl68fTq87UCOeHAwgBfkOkfAtDkTM6KDEv4WiQsjn0='; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>FATCA / CRS Kontrol</title>
+<title>FATCA / CRS 2.0 &amp; CARF Kontrol (v3.1)</title>
 <style>
   :root {
     color-scheme: light;
@@ -207,6 +207,16 @@
     .card { padding: 16px; }
     .verdict .big { font-size: 22px; }
   }
+  .calib-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; }
+  .calib-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--line); background: var(--accent-soft); color: var(--ink); }
+  .calib-chip.chip-ok { border-color: var(--ok); color: var(--ok); }
+  .calib-chip.chip-man { border-color: var(--man); color: var(--man); }
+  .calib-chip.chip-bad { border-color: var(--bad); color: var(--bad); }
+  .preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .preset-bar button { font-size: 12px; padding: 6px 10px; }
+  .agg-box { margin: 10px 0 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--man); background: var(--accent-soft); font-size: 13px; }
+  .agg-box strong { display: block; margin-bottom: 6px; color: var(--ink); }
+  .agg-box ul { margin: 0; padding-left: 18px; }
   .print-sig-box { display: none; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink); }
   .print-sig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
   .print-sig-line { border-top: 1px solid var(--muted); padding-top: 6px; font-size: 11px; color: var(--muted); }
@@ -223,8 +233,8 @@
 <body>
 <header class="site">
   <div>
-    <p class="eyebrow">FATCA · CRS 2.0 · CARF · XML v3.0</p>
-    <h1 data-i18n="title">FATCA / CRS 2.0 &amp; CARF Kontrol (v3.0)</h1>
+    <p class="eyebrow">FATCA · CRS 2.0 · CARF · XML v3.0 · 90g Cure</p>
+    <h1 data-i18n="title">FATCA / CRS 2.0 &amp; CARF Kontrol (v3.1)</h1>
     <p class="purpose" data-i18n="lead">Öz beyan makul mü; değilse hangi belge istenir — %100 çevrimdışı ön kontrol ve CRS XML v3.0 taslağı.</p>
   </div>
   <button type="button" id="lang">English</button>
@@ -389,6 +399,13 @@
       <button type="button" id="sample" data-i18n="sample">Örnek doldur</button>
       <button type="button" id="clear" data-i18n="clear">Temizle</button>
     </div>
+    <div class="preset-bar">
+      <span class="note">Kalibrasyon Senaryoları (Sentetik):</span>
+      <button type="button" id="presetClean">Temiz TR (Makul)</button>
+      <button type="button" id="presetUsCure">ABD Göstergeli + 90g Cure</button>
+      <button type="button" id="presetCarfNfe">CRS 2.0 / CARF Pasif NFE</button>
+      <button type="button" id="presetFfiJoint">FFI GIIN + Ortak Hesap</button>
+    </div>
   </section>
 
   <section class="card" id="results">
@@ -430,7 +447,7 @@ var last = null;
 var lastBatch = null;
 var I18N = {
   tr: {
-    title: "FATCA / CRS 2.0 & CARF Kontrol (v3.0)",
+    title: "FATCA / CRS 2.0 & CARF Kontrol (v3.1)",
     lead: "Öz beyan makul mü; değilse hangi belge istenir — %100 çevrimdışı ön kontrol ve CRS XML v3.0 taslağı.",
     banner: "Varsayılan ortak ülke listesi GİB Yayın 485 (120 ülke) yedeğidir. Bölüm 5'ten güncel GİB/OECD listenizi ve aylık IRS FFI CSV dosyanızı çevrimdışı yükleyebilirsiniz.",
     s1: "Kişi bilgileri", name: "Ad soyad", type: "Hesap türü", ind: "Gerçek kişi", ent: "Tüzel kişi",
@@ -476,9 +493,9 @@ var I18N = {
     src: "Kaynak"
   },
   en: {
-    title: "FATCA / CRS Check",
-    lead: "Is the self-certification reasonable, and if not, which document to request.",
-    banner: "The country list is the 2023 GİB fallback. Check your institution's current list before reporting.",
+    title: "FATCA / CRS 2.0 & CARF Check (v3.1)",
+    lead: "Is the self-certification reasonable, and if not, which document to request — 100% offline pre-check & CRS XML v3.0 draft.",
+    banner: "Default partner list is the GİB Pub. 485 (120 countries) fallback. Load your institution's current GİB/OECD list and monthly IRS FFI CSV offline in Section 5.",
     s1: "Person", name: "Full name", type: "Account type", ind: "Individual", ent: "Entity",
     dob: "Date of birth", decl: "Declaration date", cit: "Citizenship", birth: "Country of birth",
     signed: "Declaration is signed or affirmed",
@@ -562,6 +579,39 @@ function todayStr() {
   return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
 }
 
+function daysAgoStr(days) {
+  var d = new Date(Date.now() - (days || 0) * 86400000);
+  var p = function (n) { return String(n).padStart(2, "0"); };
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+
+function blankPresetBase() {
+  return {
+    fullName: "", accountHolderType: "individual", dateOfBirth: "",
+    declarationDate: todayStr(), signed: true, citizenship: "", birthCountry: "",
+    res1: "", tin1: "", reason1: "", res2: "", tin2: "", reason2: "",
+    res3: "", tin3: "", reason3: "", noTinExplanation: "",
+    addressCountry: "", mailCountry: "", kycCountry: "",
+    phone1: "", phone2: "", phone3: "", holdMailSole: false,
+    poaCountry: "", standingUs: false, nonUsCert: false, nonUsEvidence: false,
+    usPersonDeclared: false, usGreenCard: false, usDays183: false,
+    highValue: false, rmKnowsReportable: false,
+    balanceAmount: "", balanceCurrency: "", openingDate: "",
+    priorCertDate: "", priorResidences: "", priorUsPerson: "",
+    productCategory: "traditional", entityClassification: "", giin: "",
+    controllingPersonDeclared: false, controllingPersonRole: "", controllingPersonCountries: "",
+    isJointAccount: false, jointHolderCount: ""
+  };
+}
+
+function applyPreset(overrides) {
+  var data = blankPresetBase();
+  Object.keys(overrides || {}).forEach(function (k) { data[k] = overrides[k]; });
+  setForm(data);
+  updateTinHint();
+  run();
+}
+
 function sampleForm() {
   return {
     fullName: "Örnek Kişi", accountHolderType: "individual", dateOfBirth: "1984-03-11",
@@ -623,12 +673,41 @@ function render(out) {
   vBox.appendChild(big);
   vBox.appendChild(sub);
   box.appendChild(vBox);
-  if (!out.blank && out.highest && out.highest !== "-") {
-    var meta = document.createElement("p");
-    meta.className = "note";
+  if (!out.blank) {
+    var strip = document.createElement("div");
+    strip.className = "calib-strip";
+    var cScore = document.createElement("span");
     var sev = LANG === "en" ? (out.highestEn || out.highest) : out.highest;
-    meta.textContent = t("score") + ": " + sev + " · " + t("points") + " " + out.score;
-    box.appendChild(meta);
+    cScore.className = "calib-chip " + (v.code === "bad" ? "chip-bad" : v.code === "man" ? "chip-man" : "chip-ok");
+    cScore.textContent = t("score") + ": " + sev + " · " + t("points") + " " + out.score + "/100";
+    strip.appendChild(cScore);
+
+    var ct = out.cureTracker;
+    if (ct && ct.active) {
+      var cCure = document.createElement("span");
+      cCure.className = "calib-chip " + (ct.state === "OVERDUE" ? "chip-bad" : ct.state === "URGENT" ? "chip-man" : "chip-ok");
+      var remTxt = ct.daysRemaining < 0
+        ? (LANG === "en" ? ("OVERDUE " + Math.abs(ct.daysRemaining) + "d") : ("SÜRE AŞILDI (" + Math.abs(ct.daysRemaining) + "g)"))
+        : (LANG === "en" ? (ct.daysRemaining + "d left") : ("Kalan " + ct.daysRemaining + " gün"));
+      cCure.textContent = "90g Cure (" + ct.state + "): " + remTxt + (ct.deadlineDate ? " · Son: " + ct.deadlineDate : "") + " [" + ct.triggerIds.join(",") + "]";
+      strip.appendChild(cCure);
+    } else if (ct && ct.state === "CURED_PENDING_SIGHT") {
+      var cCured = document.createElement("span");
+      cCured.className = "calib-chip chip-man";
+      cCured.textContent = LANG === "en" ? "90d Cure: Docs on file (sight required)" : "90g Cure: Belge kayıtlı (gözle doğrulama gerekli)";
+      strip.appendChild(cCured);
+    }
+
+    if (window.ENGINE && ENGINE.validateCrsXmlRecord && ENGINE.formToRecord) {
+      var xmlChk = ENGINE.validateCrsXmlRecord(ENGINE.formToRecord(readForm()));
+      var cXml = document.createElement("span");
+      cXml.className = "calib-chip " + (xmlChk.ok ? "chip-ok" : "chip-man");
+      cXml.textContent = xmlChk.ok
+        ? (LANG === "en" ? "CRS XML v3.0: Schema Ready" : "CRS XML v3.0: Şemaya Hazır")
+        : (LANG === "en" ? ("CRS XML v3.0: Missing " + xmlChk.missing.length + " node(s)") : ("CRS XML v3.0: " + xmlChk.missing.length + " eksik düğüm"));
+      strip.appendChild(cXml);
+    }
+    box.appendChild(strip);
   }
   if (window.ENGINE && ENGINE.getReferenceStatus) {
     var rSt = ENGINE.getReferenceStatus();
@@ -766,11 +845,29 @@ function renderBatch(summary) {
   var c = summary.counts || {};
   note.textContent = summary.total + " · Makul " + (c.ok || 0) + " · Manuel " + (c.man || 0) + " · Makul değil " + (c.bad || 0);
   box.appendChild(note);
+  if (summary.aggregations && summary.aggregations.length) {
+    var aggBox = document.createElement("div");
+    aggBox.className = "agg-box";
+    var aggTitle = document.createElement("strong");
+    aggTitle.textContent = LANG === "en"
+      ? "Customer-Level Account Aggregation (IGA Annex I VI.C):"
+      : "Müşteri Bazlı Hesap Toplulaştırma (IGA Ek I VI.C):";
+    aggBox.appendChild(aggTitle);
+    var aggUl = document.createElement("ul");
+    summary.aggregations.forEach(function (a) {
+      var li = document.createElement("li");
+      var who = a.musteriNo ? (a.musteriNo + (a.fullName ? " (" + a.fullName + ")" : "")) : a.fullName;
+      li.textContent = who + " — " + a.accountCount + " hesap · Toplam: " + a.totalUsd.toLocaleString("en-US") + " USD · Eşik: " + a.thresholdFlag + " [Satır: " + a.rows.join(", ") + "]";
+      aggUl.appendChild(li);
+    });
+    aggBox.appendChild(aggUl);
+    box.appendChild(aggBox);
+  }
   var wrap = document.createElement("div");
   wrap.className = "table-wrap";
   var table = document.createElement("table");
   var hr = document.createElement("tr");
-  [t("colNo"), t("colName"), t("colVerdict"), t("colRules")].forEach(function (h) {
+  [t("colNo"), t("colName"), t("colVerdict"), t("colRules"), "90g Cure"].forEach(function (h) {
     var th = document.createElement("th");
     th.textContent = h;
     hr.appendChild(th);
@@ -793,10 +890,14 @@ function renderBatch(summary) {
     tdV.appendChild(pill);
     var tdRules = document.createElement("td");
     tdRules.textContent = r.ruleIds.join(", ");
+    var tdCure = document.createElement("td");
+    var ct = r.cureTracker;
+    tdCure.textContent = (ct && ct.active) ? (ct.state + " (" + ct.daysRemaining + "g)") : "-";
     tr.appendChild(tdNo);
     tr.appendChild(tdName);
     tr.appendChild(tdV);
     tr.appendChild(tdRules);
+    tr.appendChild(tdCure);
     tb.appendChild(tr);
   });
   table.appendChild(tb);
@@ -894,6 +995,51 @@ if ($("clearRefPacks")) {
   });
 }
 $("sample").addEventListener("click", function () { setForm(sampleForm()); updateTinHint(); run(); });
+if ($("presetClean")) {
+  $("presetClean").addEventListener("click", function () {
+    applyPreset({
+      fullName: "Ayşe Örnek (Sentetik)", dateOfBirth: "1990-05-14", declarationDate: todayStr(),
+      signed: true, citizenship: "TR", birthCountry: "TR",
+      res1: "TR", tin1: "10000001136", addressCountry: "TR", mailCountry: "TR", kycCountry: "TR",
+      phone1: "+90 500 000 00 01", balanceAmount: "45000", balanceCurrency: "USD", openingDate: "2022-03-01"
+    });
+  });
+}
+if ($("presetUsCure")) {
+  $("presetUsCure").addEventListener("click", function () {
+    applyPreset({
+      fullName: "Deniz Yılmaz (Sentetik)", dateOfBirth: "1986-09-20", declarationDate: daysAgoStr(80),
+      signed: true, citizenship: "TR", birthCountry: "US",
+      res1: "TR", tin1: "10000001136", addressCountry: "TR", mailCountry: "TR", kycCountry: "TR",
+      phone1: "+90 500 000 00 02", phone2: "+1 212 555 0199", standingUs: true,
+      balanceAmount: "180000", balanceCurrency: "USD", openingDate: "2012-06-15"
+    });
+  });
+}
+if ($("presetCarfNfe")) {
+  $("presetCarfNfe").addEventListener("click", function () {
+    applyPreset({
+      fullName: "Anadolu Holding Ltd. (Sentetik)", accountHolderType: "entity", dateOfBirth: "",
+      declarationDate: todayStr(), signed: true, citizenship: "TR", birthCountry: "TR",
+      res1: "TR", tin1: "1234567890", addressCountry: "TR", mailCountry: "TR", kycCountry: "TR",
+      productCategory: "crypto_carf", entityClassification: "passive_nfe",
+      controllingPersonDeclared: true, controllingPersonRole: "", controllingPersonCountries: "TR, DE",
+      balanceAmount: "420000", balanceCurrency: "USD", openingDate: "2024-01-10"
+    });
+  });
+}
+if ($("presetFfiJoint")) {
+  $("presetFfiJoint").addEventListener("click", function () {
+    applyPreset({
+      fullName: "Marmara Yatırım A.Ş. (Sentetik)", accountHolderType: "entity", dateOfBirth: "",
+      declarationDate: todayStr(), signed: true, citizenship: "TR", birthCountry: "TR",
+      res1: "TR", tin1: "1234567890", addressCountry: "TR", mailCountry: "TR", kycCountry: "TR",
+      entityClassification: "ffi", giin: "ABCDEF.12345.LE.792",
+      isJointAccount: true, jointHolderCount: "2",
+      balanceAmount: "1250000", balanceCurrency: "USD", openingDate: "2015-04-20"
+    });
+  });
+}
 $("clear").addEventListener("click", clearForm);
 $("res1").addEventListener("input", updateTinHint);
 $("runBatch").addEventListener("click", function () {
